@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.60, ronda 60 — fuentes
+# Delta Xplorer Linux — prototipo 0.61, ronda 61 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -21,9 +21,13 @@ El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
 
+## Ronda 61: sensibilidad persistente en ajustes
+
+`ajustes.cfg` avanza de DXCFG1 a DXCFG2 para guardar la sensibilidad (0,01–1,0°/píxel) junto con las opciones previas. Se leen archivos DXCFG1 antiguos y se les aplica 0,12; al próximo guardado/F10 se escriben en DXCFG2. Precedencia CLI gana al perfil, `--sin-ajustes` evita lectura/escritura, y los cambios `[ / ]` se persisten al salir normalmente. El smoke SDL arranca con 0,2 y en un segundo proceso sin override comprueba el mismo giro. DXSAVE4 no cambia.
+
 ## Ronda 60: sensibilidad ajustable del ratón
 
-La sensibilidad inicial es 0,12°/píxel; CLI `--sensibilidad-raton` acepta 0,01–1,0°/píxel con validación estricta y sin alterar ajustes/partidas guardadas. Las teclas `[` / `]` reducen/aumentan 0,02°/píxel, con topes y aviso en HUD. El smoke SDL fija 0,2°/píxel y verifica el giro; la suite unitaria rechaza ocho valores mal formados/fuera de rango. Las flechas siguen sin cambiar.
+La sensibilidad inicial es 0,12°/píxel; CLI `--sensibilidad-raton` acepta 0,01–1,0°/píxel con validación estricta. Las teclas `[` / `]` reducen/aumentan 0,02°/píxel, con topes y aviso en HUD. La ronda 61 persiste el valor en DXCFG2; consulta su apartado. La suite unitaria rechaza ocho valores mal formados/fuera de rango. Las flechas siguen sin cambiar.
 
 ## Ronda 59: liberar/recapturar durante la prueba interactiva
 
@@ -494,7 +498,7 @@ Sin enlace ni ejecución del juego: panel, marcas del mapa y teclas quedan pendi
 
 **Sin construir ejecutable 0.20.** Último i686 probado: 0.19; último x86-64: 0.17. No contienen los ajustes nuevos. Se ha analizado sintaxis de main en ambas arquitecturas sin generar binario; ventana/audio/perfil requieren ejecución en el siguiente hito.
 
-- `ajustes.cfg` separado de `partida.dxsave`, en el mismo SDL_GetPrefPath (habitualmente `~/.local/share/DeltaXplorer/Linux/`). Formato limitado DXCFG1: resolución predefinida, calidad, volumen entero 0..100, silencio y minimapa. Sin semilla, posiciones, clima ni estado de viaje. DXSAVE4 no cambia.
+- `ajustes.cfg` separado de `partida.dxsave`, en el mismo SDL_GetPrefPath (habitualmente `~/.local/share/DeltaXplorer/Linux/`). Formato limitado DXCFG2: resolución predefinida, calidad, volumen entero 0..100, silencio, minimapa y sensibilidad ratón 0,01..1,0°/px. Lee DXCFG1 previo usando el valor por defecto 0,12 y lo convierte al siguiente guardado. Sin semilla, posiciones, clima ni estado de viaje. DXSAVE4 no cambia.
 - Lectura **antes de crear ventana/abrir audio**, para aplicar tamaño y volumen de arranque. Resoluciones admitidas: 640x480, 800x600 y 1024x600. Se conserva el último preset elegido, no el tamaño arbitrario de un arrastre de ventana; pantalla completa y captura de ratón no se restauran automáticamente.
 - Guardado en salida normal si falta el archivo o cambiaron ajustes; no escribe por fotograma. **F10** guarda explícitamente, también estando en un trayecto porque no es la partida. Escritura temporal + rename: validación antes de tocar el archivo previo; no garantiza fsync ante corte eléctrico ni coordinación entre instancias simultáneas.
 - Un archivo inexistente es normal. Archivo ilegible, desconocido, fuera de rango, truncado, con datos sobrantes o >256 bytes: aviso y valores seguros; se desactiva autoscritura para conservarlo. F10 permite sustituirlo explícitamente si el destino es escribible.
@@ -894,7 +898,7 @@ SDL_GetPrefPath selecciona la carpeta. Normalmente:
 
 `~/.local/share/DeltaXplorer/Linux/`
 
-Contiene `partida.dxsave` y, tras pulsar F4, `diagnostico.txt`. `XDG_DATA_HOME` permite cambiar la ubicación. Si SDL no obtiene una carpeta, se usa el directorio actual. La ruta del diagnóstico se imprime en la terminal. Desde las fuentes 0.20, `ajustes.cfg` guarda resolución predefinida, calidad, volumen, silencio y minimapa. No se guardan pantalla completa, captura de ratón, ayuda ni pausa; `--sin-ajustes` evita leer/escribir el perfil, no la partida. En el binario 0.19 esos ajustes aún son de sesión.
+Contiene `partida.dxsave` y, tras pulsar F4, `diagnostico.txt`. `XDG_DATA_HOME` permite cambiar la ubicación. Si SDL no obtiene una carpeta, se usa el directorio actual. La ruta del diagnóstico se imprime en la terminal. `ajustes.cfg` DXCFG2 guarda resolución predefinida, calidad, volumen, silencio, minimapa y sensibilidad del ratón. No se guardan pantalla completa, captura del ratón, ayuda ni pausa; `--sin-ajustes` evita leer/escribir el perfil, no la partida. En el binario 0.19 esos ajustes aún son de sesión.
 
 Para las pruebas de hardware, compartir el diagnóstico solo si se desea: contiene semilla y coordenadas, además de datos técnicos. No contiene deliberadamente identificadores personales ni credenciales.
 

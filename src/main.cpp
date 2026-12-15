@@ -185,7 +185,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--resolucion")&&i+1<argc){settingsOverrides.resolution=true;std::string r=argv[++i];if(r=="640x480"){windowWidth=640;windowHeight=480;}else if(r=="800x600"){windowWidth=800;windowHeight=600;}else if(r=="1024x600"){windowWidth=1024;windowHeight=600;}else{std::cerr<<"Resolución no válida\n";return 1;}}
   else if(!std::strcmp(argv[i],"--sin-audio"))audioWanted=false;
   else if(!std::strcmp(argv[i],"--volumen")){settingsOverrides.volume=true;if(i+1>=argc){std::cerr<<"Falta volumen 0..100\n";return 1;}char* end=nullptr;long n=std::strtol(argv[++i],&end,10);if(!end||end==argv[i]||*end||n<0||n>100){std::cerr<<"Volumen no válido: 0..100\n";return 1;}audioVolume=float(n)/100;}
-  else if(!std::strcmp(argv[i],"--sensibilidad-raton")){if(i+1>=argc||!dx::parseMouseSensitivity(argv[++i],mouseSensitivity)){std::cerr<<"Sensibilidad de ratón no válida: use 0.01..1.0 grados/píxel\n";return 1;}}
+  else if(!std::strcmp(argv[i],"--sensibilidad-raton")){if(i+1>=argc||!dx::parseMouseSensitivity(argv[++i],mouseSensitivity)){std::cerr<<"Sensibilidad de ratón no válida: use 0.01..1.0 grados/píxel\n";return 1;}settingsOverrides.mouseSensitivity=true;}
   else if(!std::strcmp(argv[i],"--clima")){if(i+1>=argc||!dx::parseWeather(argv[++i],climate.mode)){std::cerr<<"Clima no válido: despejado, lluvia, nieve, niebla o tormenta\n";return 1;}}
   else if(!std::strcmp(argv[i],"--clima-auto"))climate.automatic=true;
   else if(!std::strcmp(argv[i],"--noche"))hour=0;
@@ -215,8 +215,8 @@ int main(int argc,char** argv){
  std::string settingsPath=preferences+"ajustes.cfg",settingsWarning;
  dx::Settings storedSettings;bool settingsFound=false,settingsWritable=true;
  if(useSettings){try{settingsFound=dx::readSettings(settingsPath,storedSettings);}catch(const std::exception&e){settingsWritable=false;settingsWarning=std::string(e.what())+" | F10: reemplazar con ajustes actuales";std::cerr<<settingsWarning<<'\n';}}
- dx::Settings commandSettings;commandSettings.width=windowWidth;commandSettings.height=windowHeight;commandSettings.quality=quality;commandSettings.volume=int(audioVolume*100+.5f);
- auto effective=dx::mergeSettings(storedSettings,commandSettings,settingsOverrides);windowWidth=effective.width;windowHeight=effective.height;quality=effective.quality;audioVolume=effective.volume/100.f;audioMuted=effective.muted;map=effective.map;
+ dx::Settings commandSettings;commandSettings.width=windowWidth;commandSettings.height=windowHeight;commandSettings.quality=quality;commandSettings.volume=int(audioVolume*100+.5f);commandSettings.mouseSensitivity=mouseSensitivity;
+ auto effective=dx::mergeSettings(storedSettings,commandSettings,settingsOverrides);windowWidth=effective.width;windowHeight=effective.height;quality=effective.quality;audioVolume=effective.volume/100.f;audioMuted=effective.muted;map=effective.map;mouseSensitivity=effective.mouseSensitivity;
  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,1);SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,4);
  SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE,16);
  SDL_Window* win=SDL_CreateWindow("Delta Xplorer — inicio nativo",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,windowWidth,windowHeight,SDL_WINDOW_OPENGL|SDL_WINDOW_RESIZABLE);
@@ -245,7 +245,7 @@ int main(int argc,char** argv){
  std::string message="Ratón: mirar | M: liberar | H: ayuda | E: entrar",reportPath=preferences+"diagnostico.txt",savePath=preferences+"partida.dxsave";
  if(audioMuted)message="Audio silenciado | N: activar | H: ayuda";
  if(!settingsWarning.empty())message=settingsWarning;
- auto currentSettings=[&](){dx::Settings state;state.width=windowWidth;state.height=windowHeight;state.quality=quality;state.volume=int(audioVolume*100+.5f);state.map=map;state.muted=audioMuted;return state;};
+ auto currentSettings=[&](){dx::Settings state;state.width=windowWidth;state.height=windowHeight;state.quality=quality;state.volume=int(audioVolume*100+.5f);state.map=map;state.muted=audioMuted;state.mouseSensitivity=mouseSensitivity;return state;};
  auto storeSettings=[&](){if(!useSettings)throw std::runtime_error("Ajustes desactivados por --sin-ajustes");auto state=currentSettings();dx::writeSettings(settingsPath,state);storedSettings=state;settingsFound=true;settingsWritable=true;};
  bool help=false,metrics=false;
  bool paused=false,mouse=true,fullscreen=false;dx::CityMapState cityMap;
