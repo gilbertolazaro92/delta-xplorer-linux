@@ -14,6 +14,7 @@
 #include "mouse_look.hpp"
 #include "pause_menu.hpp"
 #include "elevated_scene.hpp"
+#include "elevated_hud.hpp"
 #include "thunder.hpp"
 #include "weather.hpp"
 #include "sky_objects.hpp"
@@ -490,7 +491,7 @@ int main(int argc,char** argv){
   if(fpsTime>=1){fps=fpsCount/fpsTime;fpsTime=0;fpsCount=0;}
   int nearbyMetro=visit.inside?-1:dx::metroStationAt(x,z,world.limit,world.plan.n);
   std::string outsideTitle=elevatedPreview?std::string("VISTA ELEVADA (previsualización) | ")+seed:nearbyMetro>=0?(std::string("Metro: ")+dx::metroStations(world.limit,world.plan.n)[nearbyMetro].name+" | E: bajar"):("Ciudad | "+seed+" | "+std::to_string(int(hour))+" h | "+dx::weatherName(climate.mode));
-  hud.begin(w,h);hud.panel(4,4,float(w-8),50);hud.text(12,8,cityMap.open?std::string("PLANO URBANO | O: cerrar | Simulación en pausa"):visit.inside?((visit.variant==3?"Acceso subterráneo | Escalera: subir para salir":visit.variant==4?"Sala amueblada | Puerta azul: E para salir":"Interior "+std::to_string(visit.variant+1)+" | Puerta azul: E para salir")):outsideTitle,std::max(1,(w-24)/8));hud.text(12,28,message,std::max(1,(w-24)/8));
+  hud.begin(w,h);hud.panel(4,4,float(w-8),elevatedPreview?70:50);hud.text(12,8,cityMap.open?std::string("PLANO URBANO | O: cerrar | Simulación en pausa"):visit.inside?((visit.variant==3?"Acceso subterráneo | Escalera: subir para salir":visit.variant==4?"Sala amueblada | Puerta azul: E para salir":"Interior "+std::to_string(visit.variant+1)+" | Puerta azul: E para salir")):outsideTitle,std::max(1,(w-24)/8));hud.text(12,28,message,std::max(1,(w-24)/8));if(elevatedPreview&&!visit.inside)hud.text(12,48,dx::elevatedReadout(x,body.y,z,body.vy,body.grounded)+" | ESPACIO: SALTAR",std::max(1,(w-24)/8));
   if(metrics&&!cityMap.open){std::ostringstream t;t<<"FPS aprox.: "<<int(fps)<<" | Tris enviados: "<<submitted<<" | Lotes: "<<visible<<" | Altura: "<<body.y;hud.panel(4,58,float(w-8),24);hud.text(12,62,t.str(),std::max(1,(w-24)/8));}
   if(paused&&!cityMap.open){
    float cx=w/2.f,cy=h/2.f,left=cx-210,top=cy-175;hud.panel(left,top,420,350);hud.text(cx-24,cy-164,"PAUSA");

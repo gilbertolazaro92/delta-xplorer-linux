@@ -1,0 +1,14 @@
+#ifndef DX_ELEVATED_HUD_HPP
+#define DX_ELEVATED_HUD_HPP
+#include <cmath>
+#include <iomanip>
+#include <sstream>
+#include <string>
+namespace dx {
+inline std::string elevatedReadout(float x,float y,float z,float vy,bool grounded){
+ if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z)||!std::isfinite(vy))return "POSICION NO DISPONIBLE";
+ std::ostringstream out;out<<std::fixed<<std::setprecision(1)<<"X "<<x<<"  Y "<<y<<"  Z "<<z<<" | ";
+ out<<(grounded?"APOYO":vy>.05f?"SUBIENDO":"CAYENDO");return out.str();
+}
+}
+#endif

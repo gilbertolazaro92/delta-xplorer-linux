@@ -1,4 +1,4 @@
-DELTA XPLORER LINUX — PROTOTIPO 0.75
+DELTA XPLORER LINUX — PROTOTIPO 0.76
 
 Incluye el modo experimental `--vista-elevada`: previsualiza la ciudad elevada y
 permite recorrer el exterior con su física de relieve; Espacio salta. Es un
