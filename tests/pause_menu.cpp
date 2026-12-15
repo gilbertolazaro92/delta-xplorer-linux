@@ -6,7 +6,7 @@ int main(){
  size_t checks=0;
  for(auto size:{std::pair<int,int>{640,480},{800,600},{1024,600}})for(auto scale:{1.,1.25,1.5,2.}){
   const int lw=size.first,lh=size.second,dw=int(lw*scale),dh=int(lh*scale);
-  for(auto action:{dx::PauseMenuAction::Resume,dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityDown,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeDown,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::Quit}){
+  for(auto action:{dx::PauseMenuAction::Resume,dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityDown,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeDown,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::ToggleMute,dx::PauseMenuAction::Quit}){
    auto p=dx::pauseMenuCenter(action,dw,dh);int mx=int(double(p.x)*lw/dw),my=int(double(p.y)*lh/dh);
    assert(dx::pauseMenuPick(mx,my,lw,lh,dw,dh)==action);checks++;
   }
