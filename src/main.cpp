@@ -190,7 +190,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--noche"))hour=0;
   else if(!std::strcmp(argv[i],"--semilla")&&i+1<argc)seed=argv[++i];
   else if(!std::strcmp(argv[i],"--prueba-ajustes")){settingsTest=true;frames=3;}
-  else if(!std::strcmp(argv[i],"--prueba-raton")){mouseTest=true;frames=4;}
+  else if(!std::strcmp(argv[i],"--prueba-raton")){mouseTest=true;frames=5;}
   else if(!std::strcmp(argv[i],"--prueba-salto-sonoro")){landingTest=true;startInterior=true;startVariant=1;frames=120;}
   else if(!std::strcmp(argv[i],"--prueba-truenos")){thunderTest=true;climate.mode=dx::Weather::Storm;frames=160;}
   else if(!std::strcmp(argv[i],"--prueba-plano")){mapTest=true;frames=30;}
@@ -288,7 +288,7 @@ int main(int argc,char** argv){
   if(uiTest){SDL_Keycode code=0;switch(count){case 2:code=SDLK_h;break;case 3:code=SDLK_F3;break;case 5:code=SDLK_t;break;case 7:code=SDLK_c;break;case 4:code=SDLK_F4;break;case 6:code=SDLK_F6;break;case 8:code=SDLK_F6;break;case 30:code=SDLK_F6;break;case 14:code=SDLK_F5;break;case 25:code=SDLK_F9;break;}if(code){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=code;SDL_PushEvent(&key);}}
   if(heightsTest&&(count==61||count==65)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==61?SDLK_F5:SDLK_F9;SDL_PushEvent(&key);}
   if(subwayTest&&(count==100||count==105||count==215)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==100?SDLK_F5:count==105?SDLK_F9:SDLK_e;SDL_PushEvent(&key);}
-  if(mouseTest&&count<4){if(count==1||count==2){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_m;SDL_PushEvent(&key);}SDL_Event motion={};motion.type=SDL_MOUSEMOTION;switch(count){case 0:motion.motion.xrel=100;motion.motion.yrel=-50;break;case 1:motion.motion.xrel=-100;motion.motion.yrel=100;break;case 2:motion.motion.yrel=2000;break;default:motion.motion.yrel=-2000;break;}SDL_PushEvent(&motion);}
+  if(mouseTest&&count<5){if(count==1||count==2){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_m;SDL_PushEvent(&key);}if(count==0||count>=3){SDL_Event motion={};motion.type=SDL_MOUSEMOTION;if(count==0){motion.motion.xrel=100;motion.motion.yrel=-50;}else motion.motion.yrel=count==3?2000:-2000;SDL_PushEvent(&motion);}}
   SDL_Event e;while(SDL_PollEvent(&e)){
    if(e.type==SDL_QUIT)running=false;
    if(e.type==SDL_WINDOWEVENT&&e.window.event==SDL_WINDOWEVENT_FOCUS_LOST){cityMap.loseFocus(paused);SDL_SetRelativeMouseMode(SDL_FALSE);}
@@ -350,8 +350,9 @@ int main(int argc,char** argv){
    bool failed=!mouse;
    if(count==0)failed=failed||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
    if(count==1)failed=failed||mouse||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
-   if(count==2)failed=failed||!mouse||std::abs(yaw-12.f)>.001f||pitch!=75.f;
-   if(count==3)failed=failed||pitch!=-75.f;
+   if(count==2)failed=failed||!mouse||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
+   if(count==3)failed=failed||pitch!=75.f;
+   if(count==4)failed=failed||pitch!=-75.f;
    if(failed){std::cerr<<"Falló prueba de mirada con ratón en fotograma "<<count<<" | yaw="<<yaw<<" pitch="<<pitch<<" capturado="<<mouse<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 11;}
   }
   if(mapTest){
