@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.72, ronda 72 — fuentes
+# Delta Xplorer Linux — prototipo 0.73, ronda 73 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 73: recuperación de caída en vista elevada
+
+En `--vista-elevada`, si una caída experimental lleva al jugador por debajo de -8 m, el laboratorio intenta recolocarlo mediante `recoverExterior`: primero busca apoyo seguro en la posición actual, luego explora anillos locales acotados y finalmente accesos existentes. La recuperación pone al jugador en apoyo y reinicia velocidad vertical; si no encuentra lugar seguro, informa que se puede reiniciar con R. Solo afecta al modo de previsualización; no se altera el modo normal ni los datos guardados. No es una garantía de encontrar el punto más cercano ni de rescate en cualquier semilla.
 
 ## Ronda 72: física exterior en previsualización elevada
 

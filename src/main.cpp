@@ -431,7 +431,7 @@ int main(int argc,char** argv){
    if(subwayTest){dx=0;dz=(count<90?-.11f:count>=120&&count<210?.11f:0);}
    if(elevatedPreviewTest&&count==1){dx=0;dz=-.1f;}
    if(visit.inside){body.x=x;body.z=z;room.physics.update(body,dx,dz,dt);x=body.x;z=body.z;}
-   else if(elevatedPreview&&previewPhysics){body.x=x;body.z=z;if(dt>0&&!previewPhysics->update(body,dx,dz,dt))message="Física elevada rechazó el paso";x=body.x;z=body.z;}
+   else if(elevatedPreview&&previewPhysics){body.x=x;body.z=z;if(dt>0&&!previewPhysics->update(body,dx,dz,dt))message="Física elevada rechazó el paso";if(body.y < -8.f){dx::Player recovered;if(dx::recoverExterior(*previewElevation,*previewPhysics,x,z,recovered)){body=recovered;message="Recuperación exterior: regreso a un apoyo seguro";}else message="Sin apoyo cercano; pulsa R para reiniciar";}x=body.x;z=body.z;}
    else{world.move(x,z,dx,dz);body.y=body.vy=0;}
 
   }
