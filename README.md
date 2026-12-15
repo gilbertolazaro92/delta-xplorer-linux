@@ -29,7 +29,7 @@ La caché lazy de geometría de `ElevatedRuntime` se inicializa ahora con `std::
 
 El selector `elevatedVisibleRanges` valida capas, límites de buffers en múltiplos de tres, rangos de luces y AABB finitas/ordenadas antes de devolver rangos filtrados por cámara. Las luces se pueden excluir para el pase diurno; geometría, agua y luces conservan buffers separados. Casos de índices desbordados y cotas NaN se rechazan, y la suite completa de 47 pruebas x64 pasa.
 
-Se intentó compilar x86-64 e i686 para publicar la versión, pero este entorno carece de `pkg-config`/cabeceras SDL2 y de cabeceras multilib C++; no se obtuvieron ELF y no se publicó release. No descargar artefactos binarios de versiones previas como sustituto.
+Se intentó compilar x86-64 e i686 localmente, pero este entorno carece de `pkg-config`/cabeceras SDL2 y de cabeceras multilib C++; no se obtuvieron ELF locales. `.github/workflows/release.yml` configura build en runners Debian para ambas arquitecturas y publica `v*` automáticamente tras completar ambos paquetes. No descargar artefactos binarios de versiones previas como sustituto.
 
 ## Ronda 47: ensamblado de escena elevada y fachadas compartidas (solo fuentes)
 

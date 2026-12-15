@@ -1,4 +1,4 @@
-# Estado — ronda 52, prototipo 0.52 (solo fuentes; binarios/release bloqueados por dependencias ausentes)
+# Estado — ronda 52, prototipo 0.52 (sin binarios locales; workflow de publicación remota preparado)
 
 ## Implementación
 
@@ -14,7 +14,7 @@ make test completa (47 suites) aprobada x64; casos nuevos de rangos corruptos/co
 
 Escena: nueve ciudades2/6/12,2.892 edificios/107 parques. Rangos cubren una vez todos los vértices, AABB contienen mallas/luces, cotas/equivalencia de fachadas, pintura coincide con CityHeight en cada vértice, rangos de dibujo/frustum válidos con luces día/noche, áreas de acera/césped sin tapa superpuesta.794.820 triángulos x64. Habana519 sectores/50.516tri/3.637.152bytes x64. Pintura en relieve verificada en nueve ciudades; no se probó render gráfico. Incluye agua/luces, no RAM máxima ni FPS. Runtime conserva2.871 ticks/tres visitas/tres viajes, más ensamblado desde sesión.
 
-Regresión x64 facade_windows, surfaces32.640 muestras, entrance_facade2.890 puertas y octagon7.400 muestras aprobada. Main sintaxis x64/i686 verificada sin enlace.47 suites registradas; solo las indicadas ejecutadas esta ronda. Sin prueba gráfica/GPU/FPS nueva; costo de construcción una sola vez, huella por sesiones concurrentes y lectura desde varios hilos aún sin medir/probar. No se generaron ELF ni se publicó release: herramientas y headers de desarrollo requeridos ausentes; no se adjuntan binarios falsos. Últimos binarios0.32 excluyen33–47.
+Regresión x64 facade_windows, surfaces32.640 muestras, entrance_facade2.890 puertas y octagon7.400 muestras aprobada. Main sintaxis x64/i686 verificada sin enlace.47 suites registradas; solo las indicadas ejecutadas esta ronda. Sin prueba gráfica/GPU/FPS nueva; costo de construcción una sola vez, huella por sesiones concurrentes y lectura desde varios hilos aún sin medir/probar. No se generaron ELF localmente: pkg-config/SDL2 y multilib faltan aquí. Workflow .github/workflows/release.yml prepara compilación x64/i686 en runners Debian y publicación automática al crear tag v*; todavía debe ejecutarse tras reconocer el workflow en GitHub. Últimos binarios0.32 excluyen33–47.
 
 ## Pendiente
 
