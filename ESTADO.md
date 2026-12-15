@@ -1,6 +1,8 @@
-# Estado — ronda 66, prototipo 0.66 (fuentes; release 0.52 disponible)
+# Estado — ronda 67, prototipo 0.67 (fuentes; release 0.52 disponible)
 
 ## Implementación
+
+Ronda 67: pausa acepta ↑/↓ para navegar en orden circular por nueve acciones, con realce, y Espacio activa la seleccionada mediante el mismo camino SDL de click; si aún no hay selección, Espacio equivale a Continuar. Enter/Esc conservan el reanudar inmediato; salto con Espacio solo en interior activo. Smoke integrado navega y ejecuta Guardar; pruebas puras recorren ambos sentidos y wrap.
 
 Ronda 66: el movimiento SDL sobre pausa transforma lógicas→drawable con `pauseMenuPick`, ilumina la acción bajo el puntero, limpia al salir; click sigue siendo única activación. Smoke valida hover/click para las seis acciones que ejecuta y recaptura tras reanudar.
 

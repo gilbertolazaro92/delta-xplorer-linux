@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.66, ronda 66 — fuentes
+# Delta Xplorer Linux — prototipo 0.67, ronda 67 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 67: navegación de pausa con teclado
+
+En pausa, flechas arriba/abajo recorren los nueve comandos con wrap y realce; Espacio activa el comando seleccionado (incluye guardar/cargar y ajustes). Enter/Esc siguen reanudando directamente y P sigue pausando/reanudando; Espacio salta como antes solo dentro de interiores y en juego activo. La suite recorre navegación adelante/atrás y el smoke SDL navega hasta Guardar y lo activa con Espacio.
 
 ## Ronda 66: realce de botones al pasar el puntero
 

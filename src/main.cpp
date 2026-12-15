@@ -194,7 +194,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--semilla")&&i+1<argc)seed=argv[++i];
   else if(!std::strcmp(argv[i],"--prueba-ajustes")){settingsTest=true;frames=3;}
   else if(!std::strcmp(argv[i],"--prueba-raton")){mouseTest=true;frames=5;}
-  else if(!std::strcmp(argv[i],"--prueba-menu-pausa")){pauseMenuTest=true;frames=8;}
+  else if(!std::strcmp(argv[i],"--prueba-menu-pausa")){pauseMenuTest=true;frames=12;}
   else if(!std::strcmp(argv[i],"--prueba-salto-sonoro")){landingTest=true;startInterior=true;startVariant=1;frames=120;}
   else if(!std::strcmp(argv[i],"--prueba-truenos")){thunderTest=true;climate.mode=dx::Weather::Storm;frames=160;}
   else if(!std::strcmp(argv[i],"--prueba-plano")){mapTest=true;frames=30;}
@@ -293,7 +293,7 @@ int main(int argc,char** argv){
   if(heightsTest&&(count==61||count==65)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==61?SDLK_F5:SDLK_F9;SDL_PushEvent(&key);}
   if(subwayTest&&(count==100||count==105||count==215)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==100?SDLK_F5:count==105?SDLK_F9:SDLK_e;SDL_PushEvent(&key);}
   if(mouseTest&&count<5){if(count==1||count==2){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_m;SDL_PushEvent(&key);}if(count==0||count>=3){SDL_Event motion={};motion.type=SDL_MOUSEMOTION;if(count==0){motion.motion.xrel=100;motion.motion.yrel=-50;}else motion.motion.yrel=count==3?2000:-2000;SDL_PushEvent(&motion);}}
-  if(pauseMenuTest){if(count==0){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_p;SDL_PushEvent(&key);}else if(count>=2&&count<=7){int lw,lh,dw,dh;SDL_GetWindowSize(win,&lw,&lh);SDL_GL_GetDrawableSize(win,&dw,&dh);const dx::PauseMenuAction actions[]={dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::ToggleMute,dx::PauseMenuAction::Resume};auto point=dx::pauseMenuCenter(actions[count-2],dw,dh);SDL_Event motion={};motion.type=SDL_MOUSEMOTION;motion.motion.x=point.x*lw/dw;motion.motion.y=point.y*lh/dh;SDL_PushEvent(&motion);SDL_Event click={};click.type=SDL_MOUSEBUTTONDOWN;click.button.button=SDL_BUTTON_LEFT;click.button.x=motion.motion.x;click.button.y=motion.motion.y;SDL_PushEvent(&click);}}
+  if(pauseMenuTest){if(count==0||count==8){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_p;SDL_PushEvent(&key);}else if(count==9||count==10||count==11){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==11?SDLK_SPACE:SDLK_DOWN;SDL_PushEvent(&key);}else if(count>=2&&count<=7){int lw,lh,dw,dh;SDL_GetWindowSize(win,&lw,&lh);SDL_GL_GetDrawableSize(win,&dw,&dh);const dx::PauseMenuAction actions[]={dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::ToggleMute,dx::PauseMenuAction::Resume};auto point=dx::pauseMenuCenter(actions[count-2],dw,dh);SDL_Event motion={};motion.type=SDL_MOUSEMOTION;motion.motion.x=point.x*lw/dw;motion.motion.y=point.y*lh/dh;SDL_PushEvent(&motion);SDL_Event click={};click.type=SDL_MOUSEBUTTONDOWN;click.button.button=SDL_BUTTON_LEFT;click.button.x=motion.motion.x;click.button.y=motion.motion.y;SDL_PushEvent(&click);}}
   SDL_Event e;while(SDL_PollEvent(&e)){
    if(e.type==SDL_QUIT)running=false;
    if(e.type==SDL_WINDOWEVENT&&e.window.event==SDL_WINDOWEVENT_FOCUS_LOST){cityMap.loseFocus(paused);SDL_SetRelativeMouseMode(SDL_FALSE);}
@@ -324,7 +324,10 @@ int main(int argc,char** argv){
    if(e.type==SDL_MOUSEMOTION&&mouse&&!paused)dx::applyMouseLook(yaw,pitch,e.motion.xrel,e.motion.yrel,mouseSensitivity);
    if(e.type==SDL_KEYDOWN&&!e.key.repeat){switch(e.key.keysym.sym){
     case SDLK_ESCAPE:if(paused&&!cityMap.open){paused=false;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}else running=false;break;
-    case SDLK_RETURN:if(paused&&!cityMap.open){paused=false;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}break;
+    case SDLK_RETURN:if(paused&&!cityMap.open){paused=false;pauseHover=dx::PauseMenuAction::None;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}break;
+    case SDLK_UP:if(paused&&!cityMap.open)pauseHover=dx::pauseMenuNextAction(pauseHover,-1);break;
+    case SDLK_DOWN:if(paused&&!cityMap.open)pauseHover=dx::pauseMenuNextAction(pauseHover,1);break;
+    case SDLK_SPACE:if(paused&&!cityMap.open){if(pauseHover==dx::PauseMenuAction::None)pauseHover=dx::PauseMenuAction::Resume;int lw,lh,dw,dh;SDL_GetWindowSize(win,&lw,&lh);SDL_GL_GetDrawableSize(win,&dw,&dh);auto point=dx::pauseMenuCenter(pauseHover,dw,dh);SDL_Event click={};click.type=SDL_MOUSEBUTTONDOWN;click.button.button=SDL_BUTTON_LEFT;click.button.x=point.x*lw/dw;click.button.y=point.y*lh/dh;SDL_PushEvent(&click);}else if(!paused&&!metro.riding&&visit.inside)room.physics.jump(body);break;
     case SDLK_r:landing.reset();thunder.reset();cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(seed);metro.reset(0);visit=dx::Visit();body=dx::Player();x=z=yaw=pitch=0;break;
     case SDLK_u:if(cityMap.canSelect(visit.inside,paused)&&navigation.active){pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=pedestrianRoute.found?"Ruta recalculada":"No se encontró ruta peatonal";}break;
     case SDLK_g:if(cityMap.canSelect(visit.inside,paused)){navigation.nextStation(world);pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=navigation.label+(pedestrianRoute.found?" | Ruta peatonal calculada":" | Sin ruta: U para reintentar");}break;
@@ -342,7 +345,6 @@ int main(int argc,char** argv){
      if(changed){landing.reset();body=dx::Player();if(visit.inside&&visit.variant==3)metro.reset(dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n));}
      room=dx::Interior(visit.variant);message=changed?(visit.inside?(visit.variant==3?"Andén: J elige destino, E junto a marca violeta para viajar":"Has entrado. E junto a la puerta azul para salir"):"Has vuelto a la ciudad"):"Salida: vuelve al vestíbulo y acércate a la puerta azul";
     }break;
-    case SDLK_SPACE:if(!paused&&!metro.riding&&visit.inside)room.physics.jump(body);break;
     case SDLK_t:hour=std::fmod(hour+6,24.f);message="Hora: "+std::to_string(int(hour))+" h | "+dx::weatherName(climate.mode);break;
     case SDLK_c:clock=!clock;message=clock?"Ciclo automático activado":"Ciclo automático detenido";break;
     case SDLK_h:help=!help;break;
@@ -378,7 +380,7 @@ int main(int argc,char** argv){
    if(failed){std::cerr<<"Falló prueba de mirada con ratón en fotograma "<<count<<" | yaw="<<yaw<<" pitch="<<pitch<<" capturado="<<mouse<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 11;}
   }
   if(pauseMenuTest){
-   bool failed=(count==0&&!paused)||(count==1&&!paused)||(count==2&&(!paused||!std::ifstream(savePath).good()||pauseHover!=dx::PauseMenuAction::Save))||(count==3&&(!paused||!std::ifstream(savePath).good()||pauseHover!=dx::PauseMenuAction::Load))||(count==4&&(!paused||std::abs(mouseSensitivity-.14f)>.001f||pauseHover!=dx::PauseMenuAction::SensitivityUp))||(count==5&&(!paused||std::abs(audioVolume-.45f)>.001f||pauseHover!=dx::PauseMenuAction::VolumeUp))||(count==6&&(!paused||!audioMuted||!audioDevice||pauseHover!=dx::PauseMenuAction::ToggleMute))||(count==7&&(paused||!mouse||pauseHover!=dx::PauseMenuAction::Resume));
+   bool failed=(count==0&&!paused)||(count==1&&!paused)||(count==2&&(!paused||!std::ifstream(savePath).good()||pauseHover!=dx::PauseMenuAction::Save))||(count==3&&(!paused||!std::ifstream(savePath).good()||pauseHover!=dx::PauseMenuAction::Load))||(count==4&&(!paused||std::abs(mouseSensitivity-.14f)>.001f||pauseHover!=dx::PauseMenuAction::SensitivityUp))||(count==5&&(!paused||std::abs(audioVolume-.45f)>.001f||pauseHover!=dx::PauseMenuAction::VolumeUp))||(count==6&&(!paused||!audioMuted||!audioDevice||pauseHover!=dx::PauseMenuAction::ToggleMute))||(count==7&&(paused||!mouse||pauseHover!=dx::PauseMenuAction::Resume))||(count==8&&!paused)||(count==9&&(!paused||pauseHover!=dx::PauseMenuAction::Resume))||(count==10&&(!paused||pauseHover!=dx::PauseMenuAction::Save))||(count==11&&(!paused||message!="Partida guardada"));
    if(failed){std::cerr<<"Falló menú de pausa en fotograma "<<count<<" | pausa="<<paused<<" raton="<<mouse<<" sensibilidad="<<mouseSensitivity<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 12;}
   }
   if(mapTest){
@@ -547,7 +549,7 @@ int main(int argc,char** argv){
  if(mapTest)std::cout<<"Plano: pausa/destino/ruta/cierre/foco/R/F9/clic comprobados\n";
  if(metroTest)std::cout<<"Viaje metro: embarque/pausa/F5 bloqueado/F9/llegada/partida/salida comprobados\n";
  if(mouseTest)std::cout<<"Ratón integración: giro, límites y liberar/recapturar comprobados\n";
- if(pauseMenuTest)std::cout<<"Menú pausa: guardar/cargar, sensibilidad/volumen/silencio con clic, reanudar y recapturar comprobados\n";
+ if(pauseMenuTest)std::cout<<"Menú pausa: hover/click SDL, navegación arriba/abajo y activar con Espacio comprobados\n";
  if(integrationTest)std::cout<<"Integración: clima/pausa/partida/sala5/retorno comprobados | Audio: "<<(audioChecked?"callback y pasos comprobados":"prueba omitida (sin dispositivo)")<<'\n';
  if(useSettings&&settingsWritable&&(!settingsFound||!dx::sameSettings(currentSettings(),storedSettings))){try{storeSettings();if(diagnostic)std::cout<<"Ajustes guardados: "<<settingsPath<<'\n';}catch(const std::exception&e){std::cerr<<"No se guardaron ajustes: "<<e.what()<<'\n';}}
  hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 0;

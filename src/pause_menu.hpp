@@ -23,6 +23,13 @@ inline PauseMenuRect pauseMenuRect(PauseMenuAction action,int width,int height){
 inline PauseMenuPoint pauseMenuCenter(PauseMenuAction action,int width,int height){
  const auto r=pauseMenuRect(action,width,height);return {int(r.x+r.w/2),int(r.y+r.h/2)};
 }
+inline PauseMenuAction pauseMenuNextAction(PauseMenuAction current,int direction){
+ const PauseMenuAction actions[]={PauseMenuAction::Resume,PauseMenuAction::Save,PauseMenuAction::Load,PauseMenuAction::SensitivityDown,PauseMenuAction::SensitivityUp,PauseMenuAction::VolumeDown,PauseMenuAction::VolumeUp,PauseMenuAction::ToggleMute,PauseMenuAction::Quit};
+ const int count=sizeof(actions)/sizeof(actions[0]);int index=-1;for(int i=0;i<count;i++)if(actions[i]==current){index=i;break;}
+ if(direction==0)return current;
+ if(index<0)return direction>0?actions[0]:actions[count-1];
+ index=(index+(direction>0?1:count-1))%count;return actions[index];
+}
 inline PauseMenuAction pauseMenuPick(int mouseX,int mouseY,int logicalW,int logicalH,int drawableW,int drawableH){
  if(logicalW<=0||logicalH<=0||drawableW<=0||drawableH<=0||mouseX<0||mouseY<0||mouseX>=logicalW||mouseY>=logicalH||drawableW<420||drawableH<350)return PauseMenuAction::None;
  const double x=double(mouseX)*drawableW/logicalW,y=double(mouseY)*drawableH/logicalH;

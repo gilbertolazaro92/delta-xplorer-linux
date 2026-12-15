@@ -13,5 +13,9 @@ int main(){
   assert(dx::pauseMenuPick(0,0,lw,lh,dw,dh)==dx::PauseMenuAction::None);assert(dx::pauseMenuPick(-1,lh/2,lw,lh,dw,dh)==dx::PauseMenuAction::None);checks+=2;
  }
  assert(dx::pauseMenuPick(1,1,0,600,800,600)==dx::PauseMenuAction::None);assert(dx::pauseMenuPick(1,1,800,600,200,200)==dx::PauseMenuAction::None);checks+=2;
- std::cout<<"Menú pausa: "<<checks<<" clicks/HiDPI y entradas inválidas verificados\n";
+ const dx::PauseMenuAction actions[]={dx::PauseMenuAction::Resume,dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityDown,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeDown,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::ToggleMute,dx::PauseMenuAction::Quit};
+ assert(dx::pauseMenuNextAction(dx::PauseMenuAction::None,1)==actions[0]);assert(dx::pauseMenuNextAction(dx::PauseMenuAction::None,-1)==actions[8]);checks+=2;
+ for(size_t i=0;i<9;i++){assert(dx::pauseMenuNextAction(actions[i],1)==actions[(i+1)%9]);assert(dx::pauseMenuNextAction(actions[i],-1)==actions[(i+8)%9]);checks+=2;}
+ assert(dx::pauseMenuNextAction(actions[3],0)==actions[3]);checks++;
+ std::cout<<"Menú pausa: "<<checks<<" selección/HiDPI, navegación y entradas inválidas verificados\n";
 }
