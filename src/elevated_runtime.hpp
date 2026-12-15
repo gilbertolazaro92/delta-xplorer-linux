@@ -65,6 +65,7 @@ class ElevatedRuntime {
  const ElevatedScene& scene()const{const auto cache=sceneCache_;std::call_once(cache->once,[this,cache]{cache->value=std::make_shared<const ElevatedScene>(elevatedScene(world_));});return *cache->value;}
  ElevatedScene sceneMesh()const{return scene();}
  ViewFrame camera(double aspect,double farPlane)const{const auto&p=state_.player;return viewFrame(p.body.x,p.body.y,p.body.z,p.yaw,p.pitch,aspect,farPlane);}
+ ElevatedFramePlan framePlan(double aspect,double farPlane,bool nightLights=true)const{return elevatedFramePlan(scene(),camera(aspect,farPlane),nightLights);}
  AudioControl audio(bool enabled,float volume)const{
   if(!std::isfinite(volume)||volume<0||volume>1)throw std::runtime_error("Volumen de sesión no válido");
   const auto&p=state_.player;auto control=soundscape(state_.weather,p.visit.inside,p.body.grounded&&!metro_.service().riding,distance_,lastDt_,paused_,enabled,volume);

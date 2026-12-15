@@ -1,4 +1,4 @@
-DELTA XPLORER LINUX — PROTOTIPO 0.52 — PLANTILLA PARA PRÓXIMO HITO
+DELTA XPLORER LINUX — PROTOTIPO 0.56 — PLANTILLA PARA PRÓXIMO HITO
 
 La arquitectura y los símbolos mínimos observados figuran al principio.
 Extrae la carpeta completa y ejecuta ./iniciar.sh desde terminal.

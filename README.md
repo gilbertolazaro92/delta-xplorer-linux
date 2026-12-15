@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.52, ronda 52 — fuentes
+# Delta Xplorer Linux — prototipo 0.56, ronda 56 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,22 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 56: plan de cuadro a través de la sesión (solo fuentes)
+
+`ElevatedRuntime.framePlan(aspect, farPlane, nightLights)` expone un único punto de consulta CPU: usa la escena cacheada, deriva la cámara del jugador actual y entrega rangos filtrados/compactados separados por buffer. La prueba de sesión verifica planes día/noche y rangos visibles sin modificar estado. Batería completa aprobada; esto todavía no sustituye ni activa el bucle gráfico SDL/OpenGL existente.
+
+## Ronda 55: plan de dibujo por pasada (solo fuentes)
+
+`elevatedFramePlan` combina filtrado por frustum y compactación; retorna listas independientes de rangos opacos, agua y luces, además de sectores/rangos para métricas. El llamador puede enviar cada lista a su buffer correcto y omitir luces durante el día. La suite valida límites de los tres buffers, conteos y pases día/noche en nueve ciudades. 47 suites aprobadas; aún no hay consumidor OpenGL integrado.
+
+## Ronda 54: compactación de rangos visibles (solo fuentes)
+
+`coalesceElevatedDrawRanges` une solamente rangos consecutivos, del mismo buffer y capa, evitando sectores ocultos y preservando los vértices/subdraw exactos. La muestra Habana n=12 pasa de 491 rangos visibles a 360; la batería cubre igualdad de conteos por buffer, discontinuidades y fronteras entre buffers. 47 suites aprobadas. Sin integración con llamadas OpenGL aún: el consumidor debe aplicar la compactación.
+
+## Ronda 53: los rangos indican el buffer de origen (solo fuentes)
+
+`ElevatedDrawRange` ahora distingue explícitamente buffer opaco, agua o luces además de la capa y el rango. Así el pase nocturno ya no parece un rango de edificios dentro del buffer opaco: el consumidor dirige luces al arreglo correcto. Pruebas de nueve ciudades comprueban que todos los rangos de luces apuntan al buffer de luces y que el pase diurno no emite rangos de ese buffer. Suite completa aprobada. La release v0.52 no incluye este cambio de fuentes.
 
 ## Ronda 52: caché concurrente de escena elevada (solo fuentes)
 

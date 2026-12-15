@@ -7,11 +7,13 @@
 #include "road_markings.hpp"
 #include "view_frame.hpp"
 #include <map>
+#include <limits>
 namespace dx {
 enum class ElevatedLayer {Ground,Building,Water};
 struct ElevatedSector {size_t first,count,lightFirst,lightCount;ElevatedLayer layer;ViewBounds bounds;};
 struct ElevatedScene {std::vector<Vertex> opaque,lights,water;std::vector<ElevatedSector> sectors;size_t doors=0,panels=0,parks=0,stations=0;};
-struct ElevatedDrawRange {ElevatedLayer layer;size_t first,count;};
+enum class ElevatedBuffer {Opaque,Water,Lights};
+struct ElevatedDrawRange {ElevatedLayer layer;ElevatedBuffer buffer;size_t first,count;};
 // Produces bounded client-array draw ranges; keeps water and night lights separate.
 inline std::vector<ElevatedDrawRange> elevatedVisibleRanges(const ElevatedScene&scene,const ViewFrame&camera,bool nightLights=true){
  std::vector<ElevatedDrawRange> ranges;ranges.reserve(scene.sectors.size()*2);
@@ -23,10 +25,34 @@ inline std::vector<ElevatedDrawRange> elevatedVisibleRanges(const ElevatedScene&
   for(double v:{s.bounds.low.x,s.bounds.low.y,s.bounds.low.z,s.bounds.high.x,s.bounds.high.y,s.bounds.high.z})if(!std::isfinite(v))throw std::runtime_error("Cota de sector no finita");
   if(s.bounds.low.x>s.bounds.high.x||s.bounds.low.y>s.bounds.high.y||s.bounds.low.z>s.bounds.high.z)throw std::runtime_error("Cotas de sector invertidas");
   if(!camera.visible(s.bounds))continue;
-  if(s.count)ranges.push_back({s.layer,s.first,s.count});
-  if(nightLights&&s.lightCount)ranges.push_back({ElevatedLayer::Building,s.lightFirst,s.lightCount});
+  if(s.count)ranges.push_back({s.layer,s.layer==ElevatedLayer::Water?ElevatedBuffer::Water:ElevatedBuffer::Opaque,s.first,s.count});
+  if(nightLights&&s.lightCount)ranges.push_back({ElevatedLayer::Building,ElevatedBuffer::Lights,s.lightFirst,s.lightCount});
  }
  return ranges;
+}
+// Adjacent visible sectors can share one glDrawArrays call without crossing hidden data.
+inline std::vector<ElevatedDrawRange> coalesceElevatedDrawRanges(const std::vector<ElevatedDrawRange>&input){
+ std::vector<ElevatedDrawRange> result;result.reserve(input.size());
+ for(const auto&r:input){
+  if(!result.empty()){
+   auto&last=result.back();
+   if(last.buffer==r.buffer&&last.layer==r.layer&&last.count&&r.count&&last.first<=std::numeric_limits<size_t>::max()-last.count&&last.first+last.count==r.first&&last.count<=std::numeric_limits<size_t>::max()-r.count){last.count+=r.count;continue;}
+  }
+  result.push_back(r);
+ }
+ return result;
+}
+struct ElevatedFramePlan {
+ std::vector<ElevatedDrawRange> opaque,water,lights;
+ size_t visibleSectors=0,unmergedRanges=0;
+ size_t drawCalls()const{return opaque.size()+water.size()+lights.size();}
+};
+inline ElevatedFramePlan elevatedFramePlan(const ElevatedScene&scene,const ViewFrame&camera,bool nightLights=true){
+ auto ranges=elevatedVisibleRanges(scene,camera,nightLights);ElevatedFramePlan plan;plan.unmergedRanges=ranges.size();
+ for(const auto&r:ranges)if(r.buffer!=ElevatedBuffer::Lights)plan.visibleSectors++;
+ auto merged=coalesceElevatedDrawRanges(ranges);
+ for(const auto&r:merged)switch(r.buffer){case ElevatedBuffer::Opaque:plan.opaque.push_back(r);break;case ElevatedBuffer::Water:plan.water.push_back(r);break;case ElevatedBuffer::Lights:plan.lights.push_back(r);break;}
+ return plan;
 }
 inline void scenePlane(std::vector<Vertex>&out,const Rect&r,double y,float red,float green,float blue){
  const double xs[6]={r.x,r.x,r.x+r.w,r.x,r.x+r.w,r.x+r.w},zs[6]={r.z,r.z+r.d,r.z+r.d,r.z,r.z+r.d,r.z};
