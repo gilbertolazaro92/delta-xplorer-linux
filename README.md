@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.74, ronda 74 — fuentes
+# Delta Xplorer Linux — prototipo 0.75, ronda 75 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 75: smoke de recuperación por caída
+
+Se añade `--prueba-recuperacion-elevada` para forzar en SDL/OpenGL una caída por debajo del umbral, exigir recuperación con apoyo seguro y comprobar el diagnóstico emitido. El smoke se ejecuta en CI. Es cobertura de integración del camino de recuperación, no una garantía de rescate en toda posición o semilla.
 
 ## Ronda 74: audio de aterrizaje exterior elevado
 

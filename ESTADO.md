@@ -1,7 +1,8 @@
-# Estado — ronda 74, prototipo 0.74 (fuentes; publicación pendiente de builds)
+# Estado — ronda 75, prototipo 0.75 (fuentes; publicación pendiente de builds)
 
 ## Implementación
 
+Ronda 75: smoke de SDL/OpenGL inyecta una caída bajo -8m y comprueba retorno apoyado/mensaje de recuperación; añadido al workflow CI. Validación CI y release pendientes.
 Ronda 74: el detector de transición de caída a apoyo envía el evento de aterrizaje al motor de audio también en la previsualización elevada. Se conserva exclusión en pausa/metro y no se cambia el modo normal. CI y release aún pendientes.
 Ronda 73: la previsualización elevada intenta recuperar al jugador si cae por debajo de -8m: apoyo seguro en posición, búsqueda local acotada y accesos como último recurso; si falla, indica R para reiniciar. No toca partidas y no afecta el modo normal. CI y release aún pendientes.
 Ronda 72: laboratorio `--vista-elevada` agrega `ExteriorPhysics` al movimiento, con apoyo al inicio, collider de edificios/río/puentes, salto/caída; el render anterior muestra cámara siguiendo body.y. F5/F9/menú guardar-cargar e interacción E se desactivan para no corromper partida plana; modo de juego base queda intacto. Smoke avanza -0.1m y confirma posición grounded/no bloqueada, además de GL/píxeles/luz.

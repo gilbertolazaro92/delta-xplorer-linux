@@ -53,3 +53,14 @@ jobs:
             echo "::error title=elevated-scene-smoke::$details"
             exit "$result"
           fi
+      - name: Verify elevated fall recovery through SDL/OpenGL
+        run: |
+          set +e
+          python3 tools/smoke.py --elevated-recovery-only > /tmp/dx-elevated-recovery.log 2>&1
+          result=$?
+          cat /tmp/dx-elevated-recovery.log
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 12 /tmp/dx-elevated-recovery.log | tr '\n' ' ' | cut -c1-1800)
+            echo "::error title=elevated-recovery-smoke::$details"
+            exit "$result"
+          fi

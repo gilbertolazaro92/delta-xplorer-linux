@@ -8,13 +8,14 @@ p.add_argument('--full',action='store_true',help='Añadir interfaz/altillo/subsu
 p.add_argument('--mouse-only',action='store_true',help='Probar integración de ratón relativo en SDL/OpenGL')
 p.add_argument('--pause-only',action='store_true',help='Probar el menú de pausa en SDL/OpenGL')
 p.add_argument('--elevated-only',action='store_true',help='Previsualizar escena elevada en SDL/OpenGL')
+p.add_argument('--elevated-recovery-only',action='store_true',help='Probar recuperación de caída en SDL/OpenGL')
 p.add_argument('--inside-xvfb',action='store_true',help=argparse.SUPPRESS)
 a=p.parse_args();root=Path(__file__).resolve().parents[1]
 binary=Path(a.binary).resolve()
 if not binary.is_file():p.error('No existe el binario; compilar explícitamente antes del hito')
 if not a.inside_xvfb:
  if not shutil.which('xvfb-run'):p.error('Falta xvfb-run; no se instalan dependencias automáticamente')
- args=['xvfb-run','-a',sys.executable,str(Path(__file__).resolve()),'--inside-xvfb','--binary',str(binary)]+(['--full'] if a.full else [])+(['--mouse-only'] if a.mouse_only else [])+(['--pause-only'] if a.pause_only else [])+(['--elevated-only'] if a.elevated_only else [])
+ args=['xvfb-run','-a',sys.executable,str(Path(__file__).resolve()),'--inside-xvfb','--binary',str(binary)]+(['--full'] if a.full else [])+(['--mouse-only'] if a.mouse_only else [])+(['--pause-only'] if a.pause_only else [])+(['--elevated-only'] if a.elevated_only else [])+(['--elevated-recovery-only'] if a.elevated_recovery_only else [])
  raise SystemExit(subprocess.run(args,cwd=root).returncode)
 cases=[('clima '+mode,['--clima',mode,'--fotogramas','15','--diagnostico'],{}) for mode in ['despejado','lluvia','nieve','niebla','tormenta']]
 cases += [('sala amueblada',['--sala','5','--fotogramas','30','--diagnostico'],{}),('integración',['--prueba-integracion','--diagnostico'],{})]
@@ -23,12 +24,14 @@ if a.full:
 if a.mouse_only:cases=[('ratón relativo',['--prueba-raton','--sin-audio','--sensibilidad-raton','0.2'],{})]
 if a.pause_only:cases=[('menú pausa',['--prueba-menu-pausa','--sin-ajustes'],{})]
 if a.elevated_only:cases=[('vista elevada',['--prueba-vista-elevada','--sin-ajustes','--sin-audio'],{}),('vista elevada nocturna',['--prueba-vista-elevada','--sin-ajustes','--sin-audio','--noche'],{})]
+if a.elevated_recovery_only:cases=[('recuperación elevada',['--prueba-recuperacion-elevada','--sin-ajustes','--sin-audio','--diagnostico'],{})]
 for name,args,extra in cases:
  with tempfile.TemporaryDirectory(prefix='dx-smoke-') as data:
   env=dict(os.environ,XDG_DATA_HOME=data,SDL_AUDIODRIVER='dummy',MESA_GL_VERSION_OVERRIDE='1.4',LIBGL_ALWAYS_SOFTWARE='1');env.update(extra)
   result=subprocess.run([str(binary),*args],cwd=root,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
   if result.returncode or 'Error OpenGL' in result.stdout:print(result.stdout);raise SystemExit('FALLO: '+name)
   if name=='menú pausa':assert 'Menú pausa: hover/click SDL, navegación arriba/abajo y activar con Espacio comprobados' in result.stdout,result.stdout
+  if name=='recuperación elevada':assert 'Recuperación elevada: caída bajo -8m, retorno apoyado y diagnóstico validados' in result.stdout,result.stdout
   if name=='vista elevada':
    match=re.search(r'Vista elevada GL: (\d+) lotes compactados, (\d+) sectores visibles, (\d+) rangos luz, (\d+) depth-pixels, física exterior/movimiento/salto validados',result.stdout)
    assert match and int(match[1])>0 and int(match[2])>0 and int(match[4])>=100,result.stdout

@@ -181,7 +181,7 @@ static void minimap(float x,float z,float yaw,int width,int height,bool expanded
 int main(int argc,char** argv){
  bool audioWanted=true,audioMuted=false,useSettings=true,map=true;float audioVolume=.35f;dx::SettingsOverrides settingsOverrides;
  float hour=12,mouseSensitivity=.12f;bool clock=false;dx::WeatherState climate;dx::ThunderState thunder;dx::LandingState landing;dx::MetroService metro;uint32_t audioArrival=0;uint32_t weatherKey=0;
- int frames=0;std::string seed="Habana";bool diagnostic=false;int quality=0;int windowWidth=800,windowHeight=600,startVariant=0;bool startInterior=false,routeTest=false,loadAtStart=false,uiTest=false,heightsTest=false,subwayTest=false,integrationTest=false,metroTest=false,mapTest=false,thunderTest=false,landingTest=false,settingsTest=false,mouseTest=false,pauseMenuTest=false,elevatedPreview=false,elevatedPreviewTest=false;
+ int frames=0;std::string seed="Habana";bool diagnostic=false;int quality=0;int windowWidth=800,windowHeight=600,startVariant=0;bool startInterior=false,routeTest=false,loadAtStart=false,uiTest=false,heightsTest=false,subwayTest=false,integrationTest=false,metroTest=false,mapTest=false,thunderTest=false,landingTest=false,settingsTest=false,mouseTest=false,pauseMenuTest=false,elevatedPreview=false,elevatedPreviewTest=false,elevatedRecoveryTest=false;
  for(int i=1;i<argc;i++){
   if(!std::strcmp(argv[i],"--diagnostico"))diagnostic=true;
   else if(!std::strcmp(argv[i],"--fotogramas")&&i+1<argc){char* end=nullptr;long value=std::strtol(argv[++i],&end,10);if(!end||*end||value<1||value>1000000){std::cerr<<"Número de fotogramas no válido\n";return 1;}frames=int(value); }
@@ -199,6 +199,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--prueba-menu-pausa")){pauseMenuTest=true;frames=13;}
   else if(!std::strcmp(argv[i],"--vista-elevada"))elevatedPreview=true;
   else if(!std::strcmp(argv[i],"--prueba-vista-elevada")){elevatedPreview=true;elevatedPreviewTest=true;frames=3;}
+  else if(!std::strcmp(argv[i],"--prueba-recuperacion-elevada")){elevatedPreview=true;elevatedRecoveryTest=true;frames=1;}
   else if(!std::strcmp(argv[i],"--prueba-salto-sonoro")){landingTest=true;startInterior=true;startVariant=1;frames=120;}
   else if(!std::strcmp(argv[i],"--prueba-truenos")){thunderTest=true;climate.mode=dx::Weather::Storm;frames=160;}
   else if(!std::strcmp(argv[i],"--prueba-plano")){mapTest=true;frames=30;}
@@ -262,6 +263,7 @@ int main(int argc,char** argv){
  bool running=true;float x=0,z=0,yaw=0,pitch=0;int count=0;if(routeTest){dx::entrance(world,0,x,z);}
  if(startInterior){visit.inside=true;visit.variant=startVariant;room=dx::Interior(startVariant);z=startVariant==3?6.f:2.8f;}if(heightsTest){x=-2.75f;z=2.5f;message="Prueba de escalera, altillo y partida en altura";}
  if(elevatedPreview&&!visit.inside){dx::Player spawn;if(dx::groundPlacement(*previewPhysics,x,z,spawn))body=spawn;else message="Sin apoyo para iniciar la previsualización elevada";}
+ if(elevatedRecoveryTest){body.y=-9.f;body.vy=0;body.grounded=false;}
  metro.reset(visit.inside&&visit.variant==3?dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n):-1);
  auto applySave=[&](const dx::Save& saved){cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(saved.seed);rebuildPreview();seed=saved.seed;x=saved.x;z=saved.z;yaw=saved.yaw;pitch=saved.pitch;quality=saved.quality;map=saved.map;hour=saved.hour;clock=saved.clock;climate=saved.weather;thunder.reset();landing.reset();weatherKey=dx::hash32(seed);visit=saved.visit;metro.reset(visit.inside&&visit.variant==3?dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n):-1);room=dx::Interior(visit.variant);body=dx::Player();body.y=saved.y;body.vy=saved.vy;body.grounded=std::abs(body.y-room.physics.support(x,z,body.y))<.001f&&std::abs(body.vy)<.001f;};
  auto saveNow=[&](){if(metro.riding)throw std::runtime_error("Espera a llegar para guardar la partida");dx::Save state;state.seed=seed;state.x=x;state.z=z;state.yaw=yaw;state.pitch=pitch;state.quality=quality;state.map=map;state.visit=visit;state.y=body.y;state.vy=body.vy;state.hour=hour;state.clock=clock;state.weather=climate;dx::writeSave(savePath,state);};
@@ -435,6 +437,7 @@ int main(int argc,char** argv){
    else{world.move(x,z,dx,dz);body.y=body.vy=0;}
 
   }
+  if(elevatedRecoveryTest&&count==0&&(!body.grounded||body.y<-.1f||message!="Recuperación exterior: regreso a un apoyo seguro")){std::cerr<<"Falló recuperación exterior elevada: y="<<body.y<<" mensaje="<<message<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 16;}
   if(elevatedPreviewTest&&count==1&&(!body.grounded||z>-.05f||previewPhysics->blocked(x,z,body.y))){std::cerr<<"Fallo en paso físico elevado: "<<x<<", "<<body.y<<", "<<z<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 14;}
   if(elevatedPreviewTest&&count==2&&(body.grounded||body.vy<=0||body.y<=0)){std::cerr<<"Falló salto exterior elevado: y="<<body.y<<" vy="<<body.vy<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 15;}
   landing.update(movementStartBody,body,dt,dx::landingAudioActive(paused,visit.inside,elevatedPreview,metro.riding));
@@ -573,6 +576,7 @@ int main(int argc,char** argv){
  if(mouseTest)std::cout<<"Ratón integración: giro, límites y liberar/recapturar comprobados\n";
  if(pauseMenuTest)std::cout<<"Menú pausa: hover/click SDL, navegación arriba/abajo y activar con Espacio comprobados\n";
  if(elevatedPreviewTest)std::cout<<"Vista elevada GL: "<<previewPlan.drawCalls()<<" lotes compactados, "<<previewPlan.visibleSectors<<" sectores visibles, "<<previewPlan.lights.size()<<" rangos luz, "<<elevatedDepthPixels<<" depth-pixels, física exterior/movimiento/salto validados\n";
+ if(elevatedRecoveryTest)std::cout<<"Recuperación elevada: caída bajo -8m, retorno apoyado y diagnóstico validados\n";
  if(integrationTest)std::cout<<"Integración: clima/pausa/partida/sala5/retorno comprobados | Audio: "<<(audioChecked?"callback y pasos comprobados":"prueba omitida (sin dispositivo)")<<'\n';
  if(useSettings&&settingsWritable&&(!settingsFound||!dx::sameSettings(currentSettings(),storedSettings))){try{storeSettings();if(diagnostic)std::cout<<"Ajustes guardados: "<<settingsPath<<'\n';}catch(const std::exception&e){std::cerr<<"No se guardaron ajustes: "<<e.what()<<'\n';}}
  hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 0;
