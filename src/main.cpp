@@ -237,8 +237,8 @@ int main(int argc,char** argv){
  glEnable(GL_DEPTH_TEST);glEnable(GL_CULL_FACE);glFrontFace(GL_CCW);glEnable(GL_FOG);
  GLfloat fog[]={.48f,.61f,.70f,1};glFogfv(GL_FOG_COLOR,fog);glFogi(GL_FOG_MODE,GL_LINEAR);glFogf(GL_FOG_START,35);glFogf(GL_FOG_END,100);
  glEnableClientState(GL_VERTEX_ARRAY);glEnableClientState(GL_COLOR_ARRAY);
- std::unique_ptr<dx::CityElevation> previewElevation;std::unique_ptr<dx::ElevatedScene> previewScene;dx::ElevatedFramePlan previewPlan;size_t elevatedDepthPixels=0;
- auto rebuildPreview=[&](){if(elevatedPreview){previewElevation.reset(new dx::CityElevation(world));previewScene.reset(new dx::ElevatedScene(dx::elevatedScene(world)));}};
+ std::unique_ptr<dx::CityElevation> previewElevation;std::unique_ptr<dx::ExteriorPhysics> previewPhysics;std::unique_ptr<dx::ElevatedScene> previewScene;dx::ElevatedFramePlan previewPlan;size_t elevatedDepthPixels=0;
+ auto rebuildPreview=[&](){if(elevatedPreview){previewElevation.reset(new dx::CityElevation(world));previewPhysics.reset(new dx::ExteriorPhysics(previewElevation->physics()));previewScene.reset(new dx::ElevatedScene(dx::elevatedScene(world)));}};
  try{scene(seed);rebuildPreview();for(int i=0;i<dx::Interior::count;i++)buildRoom(i);}catch(const std::exception& e){std::cerr<<e.what()<<'\n';SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 1;}
  dx::HUD hud;hud.init();
  dx::AudioEngine sound;SDL_AudioDeviceID audioDevice=0;
@@ -261,12 +261,13 @@ int main(int argc,char** argv){
  if(SDL_SetRelativeMouseMode(SDL_TRUE)!=0){mouse=false;message="Ratón no disponible: pulsa M para reintentar";std::cerr<<message<<" | "<<SDL_GetError()<<'\n';}
  bool running=true;float x=0,z=0,yaw=0,pitch=0;int count=0;if(routeTest){dx::entrance(world,0,x,z);}
  if(startInterior){visit.inside=true;visit.variant=startVariant;room=dx::Interior(startVariant);z=startVariant==3?6.f:2.8f;}if(heightsTest){x=-2.75f;z=2.5f;message="Prueba de escalera, altillo y partida en altura";}
+ if(elevatedPreview&&!visit.inside){dx::Player spawn;if(dx::groundPlacement(*previewPhysics,x,z,spawn))body=spawn;else message="Sin apoyo para iniciar la previsualización elevada";}
  metro.reset(visit.inside&&visit.variant==3?dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n):-1);
  auto applySave=[&](const dx::Save& saved){cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(saved.seed);rebuildPreview();seed=saved.seed;x=saved.x;z=saved.z;yaw=saved.yaw;pitch=saved.pitch;quality=saved.quality;map=saved.map;hour=saved.hour;clock=saved.clock;climate=saved.weather;thunder.reset();landing.reset();weatherKey=dx::hash32(seed);visit=saved.visit;metro.reset(visit.inside&&visit.variant==3?dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n):-1);room=dx::Interior(visit.variant);body=dx::Player();body.y=saved.y;body.vy=saved.vy;body.grounded=std::abs(body.y-room.physics.support(x,z,body.y))<.001f&&std::abs(body.vy)<.001f;};
  auto saveNow=[&](){if(metro.riding)throw std::runtime_error("Espera a llegar para guardar la partida");dx::Save state;state.seed=seed;state.x=x;state.z=z;state.yaw=yaw;state.pitch=pitch;state.quality=quality;state.map=map;state.visit=visit;state.y=body.y;state.vy=body.vy;state.hour=hour;state.clock=clock;state.weather=climate;dx::writeSave(savePath,state);};
  auto activatePauseMenu=[&](dx::PauseMenuAction action){
-  if(action==dx::PauseMenuAction::Save){try{saveNow();message="Partida guardada";}catch(const std::exception& ex){message=ex.what();}}
-  else if(action==dx::PauseMenuAction::Load){try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& ex){message=ex.what();}}
+  if(action==dx::PauseMenuAction::Save){if(elevatedPreview)message="Guardado desactivado en previsualización elevada";else try{saveNow();message="Partida guardada";}catch(const std::exception& ex){message=ex.what();}}
+  else if(action==dx::PauseMenuAction::Load){if(elevatedPreview)message="Carga desactivada en previsualización elevada";else try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& ex){message=ex.what();}}
   else if(action==dx::PauseMenuAction::Resume){paused=false;pauseHover=pauseFocus=dx::PauseMenuAction::None;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}
   else if(action==dx::PauseMenuAction::SensitivityDown){mouseSensitivity=std::max(.01f,mouseSensitivity-.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";}
   else if(action==dx::PauseMenuAction::SensitivityUp){mouseSensitivity=std::min(1.f,mouseSensitivity+.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";}
@@ -276,7 +277,7 @@ int main(int argc,char** argv){
   else if(action==dx::PauseMenuAction::Quit)running=false;
  };
  auto pauseMenuHighlighted=[&](dx::PauseMenuAction action){const auto selected=pauseHover!=dx::PauseMenuAction::None?pauseHover:pauseFocus;return selected==action||(action==dx::PauseMenuAction::ToggleMute&&audioDevice&&!audioMuted);};
- if(loadAtStart){try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& e){message=e.what();}}
+ if(loadAtStart){if(elevatedPreview)message="Carga de partida desactivada en previsualización elevada";else try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& e){message=e.what();}}
  dx::WeatherState integrationWeather;double pausedWeatherTime=0,pausedMetroTime=0,savedMetroWeatherTime=0;
  if(integrationTest){for(size_t i=0;i<world.buildings.size();i++)if(world.form(world.buildings[i])==3){dx::entrance(world,i,x,z);const auto&b=world.buildings[i];float ox=x-(b.x+b.w/2),oz=z-(b.z+b.d/2),length=std::sqrt(ox*ox+oz*oz);ox/=length;oz/=length;for(int step=0;step<64;step++){float nx=x+ox*.25f,nz=z+oz*.25f;if(world.blocked(nx,nz))break;x=nx;z=nz;}yaw=std::atan2(b.x+b.w/2-x,-(b.z+b.d/2-z))*57.2957795f;pitch=-15;break;}}
  if(metroTest){visit=dx::Visit();body=dx::Player();x=0;z=-12;yaw=pitch=0;metro.reset(0);}
@@ -311,6 +312,7 @@ int main(int argc,char** argv){
   if(heightsTest&&(count==61||count==65)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==61?SDLK_F5:SDLK_F9;SDL_PushEvent(&key);}
   if(subwayTest&&(count==100||count==105||count==215)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==100?SDLK_F5:count==105?SDLK_F9:SDLK_e;SDL_PushEvent(&key);}
   if(mouseTest&&count<5){if(count==1||count==2){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_m;SDL_PushEvent(&key);}if(count==0||count>=3){SDL_Event motion={};motion.type=SDL_MOUSEMOTION;if(count==0){motion.motion.xrel=100;motion.motion.yrel=-50;}else motion.motion.yrel=count==3?2000:-2000;SDL_PushEvent(&motion);}}
+  if(elevatedPreviewTest&&count==2){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_SPACE;SDL_PushEvent(&key);}
   if(pauseMenuTest){if(count==0||count==8){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_p;SDL_PushEvent(&key);}else if(count==10||count==11||count==12){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==12?SDLK_SPACE:SDLK_DOWN;SDL_PushEvent(&key);}else if(count>=2&&count<=7){int lw,lh,dw,dh;SDL_GetWindowSize(win,&lw,&lh);SDL_GL_GetDrawableSize(win,&dw,&dh);const dx::PauseMenuAction actions[]={dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::ToggleMute,dx::PauseMenuAction::Resume};auto point=dx::pauseMenuCenter(actions[count-2],dw,dh);SDL_Event motion={};motion.type=SDL_MOUSEMOTION;motion.motion.x=point.x*lw/dw;motion.motion.y=point.y*lh/dh;SDL_PushEvent(&motion);SDL_Event click={};click.type=SDL_MOUSEBUTTONDOWN;click.button.button=SDL_BUTTON_LEFT;click.button.x=motion.motion.x;click.button.y=motion.motion.y;SDL_PushEvent(&click);}}
   SDL_Event e;while(SDL_PollEvent(&e)){
    if(e.type==SDL_QUIT)running=false;
@@ -337,15 +339,15 @@ int main(int argc,char** argv){
     case SDLK_RETURN:if(paused&&!cityMap.open){paused=false;pauseHover=pauseFocus=dx::PauseMenuAction::None;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}break;
     case SDLK_UP:if(paused&&!cityMap.open)pauseFocus=dx::pauseMenuNextAction(pauseFocus,-1);break;
     case SDLK_DOWN:if(paused&&!cityMap.open)pauseFocus=dx::pauseMenuNextAction(pauseFocus,1);break;
-    case SDLK_SPACE:if(paused&&!cityMap.open){const auto action=pauseFocus!=dx::PauseMenuAction::None?pauseFocus:(pauseHover!=dx::PauseMenuAction::None?pauseHover:dx::PauseMenuAction::Resume);activatePauseMenu(action);}else if(!paused&&!metro.riding&&visit.inside)room.physics.jump(body);break;
-    case SDLK_r:landing.reset();thunder.reset();cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(seed);rebuildPreview();metro.reset(0);visit=dx::Visit();body=dx::Player();x=z=yaw=pitch=0;break;
+    case SDLK_SPACE:if(paused&&!cityMap.open){const auto action=pauseFocus!=dx::PauseMenuAction::None?pauseFocus:(pauseHover!=dx::PauseMenuAction::None?pauseHover:dx::PauseMenuAction::Resume);activatePauseMenu(action);}else if(!paused&&!metro.riding&&elevatedPreview&&previewPhysics)previewPhysics->jump(body);else if(!paused&&!metro.riding&&visit.inside)room.physics.jump(body);break;
+    case SDLK_r:landing.reset();thunder.reset();cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(seed);rebuildPreview();metro.reset(0);visit=dx::Visit();body=dx::Player();x=z=yaw=pitch=0;if(elevatedPreview){dx::Player spawn;if(dx::groundPlacement(*previewPhysics,x,z,spawn))body=spawn;}break;
     case SDLK_u:if(cityMap.canSelect(visit.inside,paused)&&navigation.active){pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=pedestrianRoute.found?"Ruta recalculada":"No se encontró ruta peatonal";}break;
     case SDLK_g:if(cityMap.canSelect(visit.inside,paused)){navigation.nextStation(world);pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=navigation.label+(pedestrianRoute.found?" | Ruta peatonal calculada":" | Sin ruta: U para reintentar");}break;
     case SDLK_l:if(cityMap.canSelect(visit.inside,paused)){if(navigation.nearestPark(world,x,z)){pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=navigation.label+(pedestrianRoute.found?" | Ruta al parque calculada":" | Sin ruta: U para reintentar");}else message="No hay parques disponibles";}break;
     case SDLK_k:if(cityMap.canSelect(visit.inside,paused)){if(navigation.nearestEntrance(world,x,z)){pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=navigation.label+(pedestrianRoute.found?" | Ruta peatonal calculada":" | Sin ruta: U para reintentar");}else message="No hay accesos disponibles";}break;
     case SDLK_BACKSPACE:if(!paused||cityMap.open){navigation.clear();pedestrianRoute.clear();message="Guía desactivada";}break;
     case SDLK_j:if(!paused&&visit.inside&&visit.variant==3){if(metro.cycle())message=std::string("Destino: ")+dx::metroStations(world.limit,world.plan.n)[metro.destination].name;else message="No se cambia destino durante el trayecto";}break;
-    case SDLK_e:if(!paused){
+    case SDLK_e:if(elevatedPreview)message="Interacciones desactivadas en previsualización elevada";else if(!paused){
      if(metro.riding){message="Viaje en curso; espera a la llegada";break;}
      if(visit.inside&&visit.variant==3&&body.grounded&&dx::MetroService::atPlatform(x,body.y,z)){
       if(metro.board(x,body.y,z,world.limit,world.plan.n)){body.vy=0;body.grounded=true;message="Traslado iniciado. P: pausa";}
@@ -366,9 +368,9 @@ int main(int argc,char** argv){
     case SDLK_F8:audioVolume=std::min(1.f,audioVolume+.1f);message="Volumen: "+std::to_string(int(audioVolume*100+.5f))+" %";break;
     case SDLK_b:climate.toggleAutomatic();message=climate.automatic?"Clima automático activado":"Clima automático detenido";break;
     case SDLK_F4:{std::ofstream f(reportPath);GLint maxTexture=0,depth=0;glGetIntegerv(GL_MAX_TEXTURE_SIZE,&maxTexture);glGetIntegerv(GL_DEPTH_BITS,&depth);SDL_version sdl;SDL_GetVersion(&sdl);struct rusage usage={};getrusage(RUSAGE_SELF,&usage);f<<"Delta Xplorer Linux 0.47\nSDL: "<<int(sdl.major)<<"."<<int(sdl.minor)<<"."<<int(sdl.patch)<<"\nRAM detectada (MB): "<<SDL_GetSystemRAM()<<"\nPico de memoria residente (KiB): "<<usage.ru_maxrss<<"\nCPU lógicas: "<<SDL_GetCPUCount()<<"\nTextura máxima: "<<maxTexture<<"\nProfundidad: "<<depth<<" bits\nSistema: "<<SDL_GetPlatform()<<"\nArquitectura: "<<sizeof(void*)*8<<" bits\nOpenGL: "<<version<<"\nProveedor: "<<glGetString(GL_VENDOR)<<"\nDispositivo: "<<glGetString(GL_RENDERER)<<"\nSemilla: "<<seed<<"\nManzanas: "<<world.plan.blocks.size()<<"\nEdificios: "<<world.buildings.size()<<"\nAuditoría: "<<(world.audit()?"correcta":"fallida")<<"\nCalidad: "<<quality<<"\nHora: "<<hour<<"\nClima: "<<dx::weatherName(climate.mode)<<"\nClima automático: "<<int(climate.automatic)<<"\nSegundos hasta cambio: "<<(90-climate.elapsed)<<"\nPartículas máximas: "<<climate.view(quality).particles<<"\nCiclo: "<<int(clock)<<"\nVértices de ventanas nocturnas: "<<windowVertices.size()<<"\nVértices de ciudad: "<<vertices.size()<<"\nDispositivo de audio: "<<(audioDevice?"abierto":"no disponible/desactivado")<<"\nAudio silenciado: "<<int(audioMuted)<<"\nVolumen: "<<int(audioVolume*100+.5f)<<" %\nCeldas de colisión: "<<world.collisionCells.size()<<"\nPartículas dibujadas/ocultas último fotograma: "<<weatherDrawn<<"/"<<weatherHidden<<"\nSuperficies de pintura vial: "<<roadPaintQuads<<"\nPaneles exteriores: "<<surfacePanels<<"\nGeneración de ciudad (ms): "<<generationMs<<"\nBytes de vértices ciudad y luces: "<<(vertices.size()+windowVertices.size())*sizeof(Vertex)<<"\nPosición: "<<x<<", "<<body.y<<", "<<z<<"\n";f.close();message=f?"Diagnóstico guardado en la carpeta de usuario":"No se pudo guardar el diagnóstico";std::cout<<"Diagnóstico: "<<reportPath<<'\n';break;}
-    case SDLK_F5:try{saveNow();message="Partida guardada";}catch(const std::exception& e){message=e.what();}break;
+    case SDLK_F5:if(elevatedPreview)message="Guardado desactivado en previsualización elevada";else try{saveNow();message="Partida guardada";}catch(const std::exception& e){message=e.what();}break;
     case SDLK_F10:try{storeSettings();message="Ajustes guardados";}catch(const std::exception&e){message=e.what();}break;
-    case SDLK_F9:try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& e){message=e.what();}break;
+    case SDLK_F9:if(elevatedPreview)message="Carga desactivada en previsualización elevada";else try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& e){message=e.what();}break;
     case SDLK_o:if(!cityMap.toggle(visit.inside,paused))message="El plano urbano se abre desde el exterior";else message=cityMap.open?"G: estación | K: acceso | L: parque | U: recalcular":"Plano cerrado";SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);break;
     case SDLK_p:if(!paused)pauseHover=pauseFocus=dx::PauseMenuAction::None;if(!cityMap.togglePause(paused))message="Cierra el plano con O antes de continuar";SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);break;
     case SDLK_m:mouse=!mouse;if(SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE)!=0){mouse=false;message="No se pudo capturar el ratón";std::cerr<<message<<'\n';}else message=paused?(mouse?"Ratón disponible al reanudar":"Ratón liberado"):(mouse?"Ratón capturado":"Ratón liberado");break;
@@ -427,10 +429,14 @@ int main(int argc,char** argv){
    if(integrationTest&&count>=90&&count<100){dx=.04f;dz=0;}
    if(heightsTest&&count>=5&&count<55){dx=0;dz=-.105f;}
    if(subwayTest){dx=0;dz=(count<90?-.11f:count>=120&&count<210?.11f:0);}
+   if(elevatedPreviewTest&&count==1){dx=0;dz=-.1f;}
    if(visit.inside){body.x=x;body.z=z;room.physics.update(body,dx,dz,dt);x=body.x;z=body.z;}
+   else if(elevatedPreview&&previewPhysics){body.x=x;body.z=z;if(dt>0&&!previewPhysics->update(body,dx,dz,dt))message="Física elevada rechazó el paso";x=body.x;z=body.z;}
    else{world.move(x,z,dx,dz);body.y=body.vy=0;}
 
   }
+  if(elevatedPreviewTest&&count==1&&(!body.grounded||z>-.05f||previewPhysics->blocked(x,z,body.y))){std::cerr<<"Fallo en paso físico elevado: "<<x<<", "<<body.y<<", "<<z<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 14;}
+  if(elevatedPreviewTest&&count==2&&(body.grounded||body.vy<=0||body.y<=0)){std::cerr<<"Falló salto exterior elevado: y="<<body.y<<" vy="<<body.vy<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 15;}
   landing.update(movementStartBody,body,dt,!paused&&visit.inside&&!metro.riding);
   if(metro.update(dt,paused)){
    ++audioArrival;
@@ -454,7 +460,7 @@ int main(int argc,char** argv){
   auto sky=dx::sky(hour);sky.r*=atmosphere.tint;sky.g*=atmosphere.tint;sky.b*=atmosphere.tint;sky.ambient*=atmosphere.tint;fog[0]=sky.r;fog[1]=sky.g;fog[2]=sky.b;glFogfv(GL_FOG_COLOR,fog);
   float distance=atmosphere.visibility;glFogf(GL_FOG_START,distance*.45f);glFogf(GL_FOG_END,distance);
   if(!paused&&!visit.inside)pedestrianRoute.advance({x,z});
-  int w,h;SDL_GL_GetDrawableSize(win,&w,&h);if(h<1||w<1){SDL_Delay(20);continue;}glViewport(0,0,w,h);glClearColor(fog[0],fog[1],fog[2],1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);glMatrixMode(GL_PROJECTION);glLoadIdentity();double top=.1*std::tan(60.*3.141592653589793/360.);glFrustum(-top*w/h,top*w/h,-top,top,.1,distance+20);glMatrixMode(GL_MODELVIEW);const double eyeY=elevatedPreview&&!visit.inside?previewElevation->terrain().cityHeight(x,z)+1.65:body.y;const auto camera=dx::viewFrame(x,eyeY,z,yaw,pitch,double(w)/h,distance+20);glLoadMatrixd(camera.matrix.data());
+  int w,h;SDL_GL_GetDrawableSize(win,&w,&h);if(h<1||w<1){SDL_Delay(20);continue;}glViewport(0,0,w,h);glClearColor(fog[0],fog[1],fog[2],1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);glMatrixMode(GL_PROJECTION);glLoadIdentity();double top=.1*std::tan(60.*3.141592653589793/360.);glFrustum(-top*w/h,top*w/h,-top,top,.1,distance+20);glMatrixMode(GL_MODELVIEW);const double eyeY=elevatedPreview&&!visit.inside?body.y+1.65:body.y;const auto camera=dx::viewFrame(x,eyeY,z,yaw,pitch,double(w)/h,distance+20);glLoadMatrixd(camera.matrix.data());
   skyPointsDrawn=skyTrianglesDrawn=0;if(!visit.inside)drawCelestial(hour,climate,quality,yaw,pitch,fog);
   GLfloat ambient[]={visit.inside?.85f:sky.ambient,visit.inside?.85f:sky.ambient,visit.inside?.85f:sky.ambient,1};glLightModelfv(GL_LIGHT_MODEL_AMBIENT,ambient);glEnable(GL_LIGHTING);glEnable(GL_COLOR_MATERIAL);glColorMaterial(GL_FRONT_AND_BACK,GL_AMBIENT_AND_DIFFUSE);
   const auto& active=visit.inside?roomVertices[visit.variant]:vertices;
@@ -566,7 +572,7 @@ int main(int argc,char** argv){
  if(metroTest)std::cout<<"Viaje metro: embarque/pausa/F5 bloqueado/F9/llegada/partida/salida comprobados\n";
  if(mouseTest)std::cout<<"Ratón integración: giro, límites y liberar/recapturar comprobados\n";
  if(pauseMenuTest)std::cout<<"Menú pausa: hover/click SDL, navegación arriba/abajo y activar con Espacio comprobados\n";
- if(elevatedPreviewTest)std::cout<<"Vista elevada GL: "<<previewPlan.drawCalls()<<" lotes compactados, "<<previewPlan.visibleSectors<<" sectores visibles, "<<previewPlan.lights.size()<<" rangos luz, "<<elevatedDepthPixels<<" depth-pixels, buffers separados\n";
+ if(elevatedPreviewTest)std::cout<<"Vista elevada GL: "<<previewPlan.drawCalls()<<" lotes compactados, "<<previewPlan.visibleSectors<<" sectores visibles, "<<previewPlan.lights.size()<<" rangos luz, "<<elevatedDepthPixels<<" depth-pixels, física exterior/movimiento/salto validados\n";
  if(integrationTest)std::cout<<"Integración: clima/pausa/partida/sala5/retorno comprobados | Audio: "<<(audioChecked?"callback y pasos comprobados":"prueba omitida (sin dispositivo)")<<'\n';
  if(useSettings&&settingsWritable&&(!settingsFound||!dx::sameSettings(currentSettings(),storedSettings))){try{storeSettings();if(diagnostic)std::cout<<"Ajustes guardados: "<<settingsPath<<'\n';}catch(const std::exception&e){std::cerr<<"No se guardaron ajustes: "<<e.what()<<'\n';}}
  hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 0;

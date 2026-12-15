@@ -30,7 +30,7 @@ for name,args,extra in cases:
   if result.returncode or 'Error OpenGL' in result.stdout:print(result.stdout);raise SystemExit('FALLO: '+name)
   if name=='menú pausa':assert 'Menú pausa: hover/click SDL, navegación arriba/abajo y activar con Espacio comprobados' in result.stdout,result.stdout
   if name=='vista elevada':
-   match=re.search(r'Vista elevada GL: (\d+) lotes compactados, (\d+) sectores visibles, (\d+) rangos luz, (\d+) depth-pixels, buffers separados',result.stdout)
+   match=re.search(r'Vista elevada GL: (\d+) lotes compactados, (\d+) sectores visibles, (\d+) rangos luz, (\d+) depth-pixels, física exterior/movimiento/salto validados',result.stdout)
    assert match and int(match[1])>0 and int(match[2])>0 and int(match[4])>=100,result.stdout
    if name.endswith('nocturna'):assert int(match[3])>0,result.stdout
   if name=='ratón relativo':

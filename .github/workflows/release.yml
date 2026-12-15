@@ -67,5 +67,6 @@ jobs:
         run: |
           version=$(tr -d '\r\n' < VERSION | cut -d- -f1)
           gh release create "v${version}" dist/*.tar.gz \
+            --target "$GITHUB_SHA" \
             --title "Delta Xplorer Linux ${version}" \
-            --notes "Paquetes Linux binarios para x86-64 e i686. Extraer cada archivo completo y ejecutar ./iniciar.sh. Consulta LEEME.txt y README.md para requisitos y alcance. No certificado para Void/EM250."
+            --notes "Paquetes Linux binarios para x86-64 e i686. Este prototipo incluye --vista-elevada, un laboratorio exterior experimental con relieve/física; no reemplaza el modo normal y no incluye interiores/metro elevados. Extraer cada archivo completo y ejecutar ./iniciar.sh. Consulta LEEME.txt y README.md. No certificado para Void/EM250 ni prueba en hardware objetivo."

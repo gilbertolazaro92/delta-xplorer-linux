@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.71, ronda 71 — fuentes
+# Delta Xplorer Linux — prototipo 0.72, ronda 72 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 72: física exterior en previsualización elevada
+
+`--vista-elevada` ya permite recorrer experimentalmente el relieve con ExteriorPhysics: arranque apoyado en cota válida, colisiones con edificios/río/estructuras, pasos de tiempo fraccionados, gravedad y salto con Espacio. Se protege el perfil: F5/F9/Guardar/Cargar e interacción E se desactivan en este modo para no mezclar partidas planas/elevadas. Sigue siendo laboratorio exterior, sin interiores, metro o navegación completa; modo normal no cambia. El smoke GL desplaza al jugador en la rampa sintética y verifica que acaba en terreno no bloqueado.
 
 ## Ronda 71: validación de luces nocturnas elevadas
 

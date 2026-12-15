@@ -1,6 +1,8 @@
-# Estado — ronda 71, prototipo 0.71 (fuentes; release 0.52 disponible)
+# Estado — ronda 72, prototipo 0.72 (fuentes; publicación pendiente de builds)
 
 ## Implementación
+
+Ronda 72: laboratorio `--vista-elevada` agrega `ExteriorPhysics` al movimiento, con apoyo al inicio, collider de edificios/río/puentes, salto/caída; el render anterior muestra cámara siguiendo body.y. F5/F9/menú guardar-cargar e interacción E se desactivan para no corromper partida plana; modo de juego base queda intacto. Smoke avanza -0.1m y confirma posición grounded/no bloqueada, además de GL/píxeles/luz.
 
 Ronda 71: smoke GL de escena elevada ejecuta día y noche; exige rangos de luces visibles en la escena nocturna, además de profundidad escrita. Se verifica presencia de pase, no la percepción/brillo físico.
 

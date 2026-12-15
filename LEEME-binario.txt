@@ -1,9 +1,11 @@
-DELTA XPLORER LINUX — FUENTES 0.71 — SIN BINARIO NUEVO
+DELTA XPLORER LINUX — PROTOTIPO 0.72
 
-El último binario publicado es v0.52 (i686 y x86-64); no incluye las funciones
-posteriores descritas en README.md. Las fuentes 0.69 añaden una previsualización
-OpenGL de la escena elevada (`--vista-elevada`), todavía no conectada al gameplay.
-Recompila las fuentes para probarla; no es parte de los binarios publicados.
+Incluye el modo experimental `--vista-elevada`: previsualiza la ciudad elevada y
+permite recorrer el exterior con su física de relieve; Espacio salta. Es un
+laboratorio, no reemplaza el modo normal y no admite interiores, metro, guardar,
+cargar o interacciones. El resto de limitaciones y dependencias sigue en
+README.md. Paquetes x86-64 e i686 se generan y publican mediante el workflow de
+release; no es paquete Void ni certificado para EM250.
 
 La arquitectura y los símbolos mínimos observados figuran al principio.
 Extrae la carpeta completa y ejecuta ./iniciar.sh desde terminal.
