@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.56, ronda 56 — fuentes
+# Delta Xplorer Linux — prototipo 0.57, ronda 57 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 57: mirada con el ratón al iniciar
+
+La captura relativa del ratón se activa al abrir la ventana; moverlo gira yaw y cambia pitch, con velocidad de 0,12 grados por píxel y límites verticales ±75°. M libera o vuelve a capturar el cursor; pausa y plano urbano lo liberan temporalmente. Si SDL no admite captura, avisa y mantiene disponibles las flechas. La transformación vive en `mouse_look.hpp` y su suite comprueba acumulación, wrap, topes y datos inválidos. Sin prueba visual en SDL/GPU; la release v0.52 no incluye el cambio.
 
 ## Ronda 56: plan de cuadro a través de la sesión (solo fuentes)
 
@@ -848,7 +852,8 @@ Se entregan fuentes/recursos y, en los hitos solicitados, paquetes binarios Debi
 | Tecla | Acción |
 |---|---|
 | WASD / Shift | Mover / correr |
-| Flechas / M | Mirar / activar ratón relativo |
+| Ratón relativo / Flechas | Mirar (activo al iniciar) / mirar de forma discreta |
+| M | Liberar/capturar ratón |
 | E | Entrar/salir; en andén, embarcar hacia el destino seleccionado |
 | J | Seleccionar destino de metro |
 | Espacio | Saltar dentro de interiores |

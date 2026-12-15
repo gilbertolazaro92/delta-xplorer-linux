@@ -92,6 +92,10 @@ test:
 	/tmp/dx-elevated-save-test
 	$(CXX) $(CXXFLAGS) tests/view_frame.cpp -o /tmp/dx-view-frame-test
 	/tmp/dx-view-frame-test
+	$(CXX) $(CXXFLAGS) tests/mouse_look.cpp -o /tmp/dx-mouse-look-test
+	/tmp/dx-mouse-look-test
+	$(CXX) $(CXXFLAGS) tests/mouse_look.cpp -o /tmp/dx-mouse-look-test
+	/tmp/dx-mouse-look-test
 	$(CXX) $(CXXFLAGS) tests/elevated_route.cpp -o /tmp/dx-elevated-route-test
 	/tmp/dx-elevated-route-test
 	$(CXX) $(CXXFLAGS) tests/elevated_metro.cpp -o /tmp/dx-elevated-metro-test

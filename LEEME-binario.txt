@@ -20,7 +20,7 @@ EJEMPLOS
  ./iniciar.sh --sin-ajustes --resolucion 640x480 --volumen 15
 
 CONTROLES
-WASD mover | Flechas mirar | M ratón | Shift correr | Espacio salto interior
+WASD mover | Ratón mirar al iniciar | Flechas mirar | M liberar/capturar | Shift correr | Espacio salto interior
 E entrar/salir o embarcar | J destino metro | H ayuda | P pausa
 Tab minimapa | O plano urbano exterior | G estación | K acceso cercano
 U recalcular ruta | Retroceso quitar destino

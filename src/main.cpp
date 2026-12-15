@@ -11,6 +11,7 @@
 #include "prism_mesh.hpp"
 #include "soundscape.hpp"
 #include "footsteps.hpp"
+#include "mouse_look.hpp"
 #include "thunder.hpp"
 #include "weather.hpp"
 #include "sky_objects.hpp"
@@ -203,7 +204,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--interior"))startInterior=true;
   else if(!std::strcmp(argv[i],"--recursos")&&i+1<argc)assetDirectory=argv[++i];
   else if(!std::strcmp(argv[i],"--calidad")&&i+1<argc){settingsOverrides.quality=true;std::string q=argv[++i];if(q=="media")quality=1;else if(q=="baja")quality=0;else {std::cerr<<"Calidad no válida: use baja o media\n";return 1;}}
-  else {std::cout<<"Delta Xplorer Linux — prototipo 0.47\nOpciones: --sin-ajustes --sala 1..5 --sin-audio --volumen 0..100 --clima despejado|lluvia|nieve|niebla|tormenta --clima-auto --diagnostico --fotogramas N --semilla NOMBRE --calidad baja|media --recursos RUTA --interior --cargar --resolucion 640x480|800x600|1024x600\nWASD: mover | Flechas: mirar | R: reiniciar | P: pausa | M: ratón | F11: pantalla completa | F1/F2: calidad | Tab: minimapa | O: plano | E: entrar/salir | G: estación | K: acceso cercano | L: parque | U: recalcular ruta | Retroceso: quitar guía | Esc: salir\n";return 0;}
+  else {std::cout<<"Delta Xplorer Linux — prototipo 0.47\nOpciones: --sin-ajustes --sala 1..5 --sin-audio --volumen 0..100 --clima despejado|lluvia|nieve|niebla|tormenta --clima-auto --diagnostico --fotogramas N --semilla NOMBRE --calidad baja|media --recursos RUTA --interior --cargar --resolucion 640x480|800x600|1024x600\nWASD: mover | Flechas: mirar | R: reiniciar | P: pausa | Ratón: mirar (M: activar/desactivar) | F11: pantalla completa | F1/F2: calidad | Tab: minimapa | O: plano | E: entrar/salir | G: estación | K: acceso cercano | L: parque | U: recalcular ruta | Retroceso: quitar guía | Esc: salir\n";return 0;}
  }
  weatherKey=dx::hash32(seed);
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_TIMER)!=0){std::cerr<<"No se pudo iniciar SDL: "<<SDL_GetError()<<'\n';return 1;}
@@ -239,13 +240,14 @@ int main(int argc,char** argv){
  }
 
 
- std::string message="H: ayuda | E: entrar | Acceso violeta: subsuelo",reportPath=preferences+"diagnostico.txt",savePath=preferences+"partida.dxsave";
+ std::string message="Ratón: mirar | M: liberar | H: ayuda | E: entrar",reportPath=preferences+"diagnostico.txt",savePath=preferences+"partida.dxsave";
  if(audioMuted)message="Audio silenciado | N: activar | H: ayuda";
  if(!settingsWarning.empty())message=settingsWarning;
  auto currentSettings=[&](){dx::Settings state;state.width=windowWidth;state.height=windowHeight;state.quality=quality;state.volume=int(audioVolume*100+.5f);state.map=map;state.muted=audioMuted;return state;};
  auto storeSettings=[&](){if(!useSettings)throw std::runtime_error("Ajustes desactivados por --sin-ajustes");auto state=currentSettings();dx::writeSettings(settingsPath,state);storedSettings=state;settingsFound=true;settingsWritable=true;};
  bool help=false,metrics=false;
- bool paused=false,mouse=false,fullscreen=false;dx::CityMapState cityMap;
+ bool paused=false,mouse=true,fullscreen=false;dx::CityMapState cityMap;
+ if(SDL_SetRelativeMouseMode(SDL_TRUE)!=0){mouse=false;message="Ratón no disponible: pulsa M para reintentar";std::cerr<<message<<" | "<<SDL_GetError()<<'\n';}
  bool running=true;float x=0,z=0,yaw=0,pitch=0;int count=0;if(routeTest){dx::entrance(world,0,x,z);}
  if(startInterior){visit.inside=true;visit.variant=startVariant;room=dx::Interior(startVariant);z=startVariant==3?6.f:2.8f;}if(heightsTest){x=-2.75f;z=2.5f;message="Prueba de escalera, altillo y partida en altura";}
  metro.reset(visit.inside&&visit.variant==3?dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n):-1);
@@ -298,7 +300,7 @@ int main(int argc,char** argv){
      }
     }
    }
-   if(e.type==SDL_MOUSEMOTION&&mouse&&!paused){yaw+=e.motion.xrel*.12f;pitch+=e.motion.yrel*.12f;}
+   if(e.type==SDL_MOUSEMOTION&&mouse&&!paused)dx::applyMouseLook(yaw,pitch,e.motion.xrel,e.motion.yrel);
    if(e.type==SDL_KEYDOWN&&!e.key.repeat){switch(e.key.keysym.sym){
     case SDLK_ESCAPE:running=false;break;
     case SDLK_r:landing.reset();thunder.reset();cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(seed);metro.reset(0);visit=dx::Visit();body=dx::Player();x=z=yaw=pitch=0;break;
@@ -427,7 +429,7 @@ int main(int argc,char** argv){
   hud.begin(w,h);hud.panel(4,4,float(w-8),50);hud.text(12,8,cityMap.open?std::string("PLANO URBANO | O: cerrar | Simulación en pausa"):visit.inside?((visit.variant==3?"Acceso subterráneo | Escalera: subir para salir":visit.variant==4?"Sala amueblada | Puerta azul: E para salir":"Interior "+std::to_string(visit.variant+1)+" | Puerta azul: E para salir")):outsideTitle,std::max(1,(w-24)/8));hud.text(12,28,message,std::max(1,(w-24)/8));
   if(metrics&&!cityMap.open){std::ostringstream t;t<<"FPS aprox.: "<<int(fps)<<" | Tris enviados: "<<submitted<<" | Lotes: "<<visible<<" | Altura: "<<body.y;hud.panel(4,58,float(w-8),24);hud.text(12,62,t.str(),std::max(1,(w-24)/8));}
   if(paused&&!cityMap.open){hud.panel(4,float(h/2-18),float(w-8),32);hud.text(12,float(h/2-12),"PAUSA - P para continuar",std::max(1,(w-24)/8));}
-  if(help&&!cityMap.open){hud.panel(4,90,float(w-8),292);const char* lines[]={"AYUDA - H para cerrar","WASD: mover | Flechas o M+ratón: mirar","E: acceso azul/violeta | Shift: correr","P: pausa | Tab: minimapa | O: plano | R: reiniciar ciudad","F1: calidad baja | F2: calidad media","F3: métricas | F4: guardar diagnóstico","F5: partida | F9: cargar | F10: ajustes", "F6: resolución de ventana","T: hora | C: reloj | V: clima | B: automático","N: silencio | F7/F8: volumen", "Metro: J destino | E en andén para viajar", "G: estación | K: acceso | L: parque cercano", "U: recalcular ruta | Borrar: quitar destino", "Espacio: saltar (solo interiores)","F11: pantalla completa | Esc: salir"};for(size_t i=0;i<sizeof(lines)/sizeof(lines[0]);i++)hud.text(12,float(96+i*18),lines[i],std::max(1,(w-24)/8));}
+  if(help&&!cityMap.open){hud.panel(4,90,float(w-8),292);const char* lines[]={"AYUDA - H para cerrar","WASD: mover | Ratón: mirar | M: liberar/capturar","E: acceso azul/violeta | Shift: correr","P: pausa | Tab: minimapa | O: plano | R: reiniciar ciudad","F1: calidad baja | F2: calidad media","F3: métricas | F4: guardar diagnóstico","F5: partida | F9: cargar | F10: ajustes", "F6: resolución de ventana","T: hora | C: reloj | V: clima | B: automático","N: silencio | F7/F8: volumen", "Metro: J destino | E en andén para viajar", "G: estación | K: acceso | L: parque cercano", "U: recalcular ruta | Borrar: quitar destino", "Espacio: saltar (solo interiores)","F11: pantalla completa | Esc: salir"};for(size_t i=0;i<sizeof(lines)/sizeof(lines[0]);i++)hud.text(12,float(96+i*18),lines[i],std::max(1,(w-24)/8));}
   if(visit.inside&&visit.variant==3){
    auto stations=dx::metroStations(world.limit,world.plan.n);
    std::string text=metro.riding?("En trayecto a "+std::string(stations[metro.destination].name)+" | "+std::to_string(int(metro.progress()*100))+" % | "+std::to_string(int(std::ceil(metro.duration-metro.elapsed)))+" s"):(std::string(stations[metro.current].name)+" > "+stations[metro.destination].name+" | J: destino | E en andén: viajar");
