@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.58, ronda 58 — fuentes
+# Delta Xplorer Linux — prototipo 0.59, ronda 59 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 59: liberar/recapturar durante la prueba interactiva
+
+El smoke SDL amplía el recorrido: simula la tecla M para liberar el cursor, comprueba que movimiento posterior no cambie la vista y vuelve a capturarlo antes de verificar límites verticales. M actualiza el mensaje de estado y reporta fallos de captura. El workflow CI ejecuta `tools/smoke.py --mouse-only` con SDL/OpenGL bajo Xvfb/Mesa.
 
 ## Ronda 58: prueba SDL de mirada con ratón
 

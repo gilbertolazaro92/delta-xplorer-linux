@@ -24,7 +24,7 @@ for name,args,extra in cases:
   env=dict(os.environ,XDG_DATA_HOME=data,SDL_AUDIODRIVER='dummy',MESA_GL_VERSION_OVERRIDE='1.4',LIBGL_ALWAYS_SOFTWARE='1');env.update(extra)
   result=subprocess.run([str(binary),*args],cwd=root,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
   if result.returncode or 'Error OpenGL' in result.stdout:print(result.stdout);raise SystemExit('FALLO: '+name)
-  if name=='ratón relativo':assert 'Ratón integración: captura y giro horizontal/vertical comprobados' in result.stdout,result.stdout
+  if name=='ratón relativo':assert 'Ratón integración: giro, límites y liberar/recapturar comprobados' in result.stdout,result.stdout
   if name.startswith('clima '):
    door=re.search(r'Puertas sobre fachada: (\d+) \| Triángulos de accesos: (\d+)',result.stdout);assert door and int(door[1])>0 and int(door[2])==14*int(door[1]),result.stdout
   if name=='integración':

@@ -1,8 +1,8 @@
-# Estado — ronda 58, prototipo 0.58 (fuentes; release 0.52 disponible)
+# Estado — ronda 59, prototipo 0.59 (fuentes; release 0.52 disponible)
 
 ## Implementación
 
-Vista con ratón: captura relativa activa al arrancar; movimiento horizontal gira yaw, vertical mira arriba/abajo con sensibilidad 0.12 y límites de pitch±75°. M alterna liberar/capturar; pausa/mapa pierden captura y reanudar/cerrar mapa la recupera. Si SDL no permite captura, cae a modo teclado e informa. Flechas siguen disponibles. La transformación se aisló y prueba como función pura; --prueba-raton inyecta deltas SDL y comprueba giro/pitch dentro del bucle real, y smoke.py --mouse-only ejecuta el escenario bajo Xvfb/Mesa.
+Vista con ratón: captura relativa activa al arrancar; movimiento horizontal gira yaw, vertical mira arriba/abajo con sensibilidad 0.12 y límites de pitch±75°. M alterna liberar/capturar; pausa/mapa pierden captura y reanudar/cerrar mapa la recupera. Si SDL no permite captura, cae a modo teclado e informa. Flechas siguen disponibles. La transformación se aisló y prueba como función pura; --prueba-raton inyecta deltas/teclas SDL y comprueba giro/pitch, límites, M libera y vuelve a capturar dentro del bucle real; M informa estado o error. smoke.py --mouse-only ejecuta el escenario bajo Xvfb/Mesa.
 
 ElevatedScene ensambla terreno/terrazas/laterales, parques/senderos, caminos/marcadores de acceso, fachadas/puertas/luces, orillas/puentes y marcadores de estación elevados. Agua en capa/buffer aparte de color plano opaco, sin reflejos/transparencia. Pintura vial elevada integrada a la escena, con altura muestreada del mismo CityHeight por vértice (+.006m); no queda plana a y=-.014. Terreno/equipamiento por celdas60m, edificios por sector; rangos y AABB calculados tras traslado, incluyendo luces. Parques: anillo de acera44/36m y césped interior sin tapa coplanar debajo; senderos+.006m. Sin fondos invisibles en cajas auxiliares.
 
