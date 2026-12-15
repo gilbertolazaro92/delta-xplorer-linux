@@ -10,6 +10,7 @@ inline void applyMouseLook(float&yaw,float&pitch,int xrel,int yrel,float sensiti
   throw std::runtime_error("Estado de vista del ratón no válido");
  yaw=std::fmod(float(double(yaw)+double(xrel)*sensitivity),360.f);
  if(yaw<0)yaw+=360.f;
+ if(yaw>=360.f)yaw=0;
  pitch=std::max(-75.f,std::min(75.f,float(double(pitch)+double(yrel)*sensitivity)));
 }
 }
