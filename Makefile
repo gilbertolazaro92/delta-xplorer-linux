@@ -96,7 +96,7 @@ test:
 	/tmp/dx-elevated-route-test
 	$(CXX) $(CXXFLAGS) tests/elevated_metro.cpp -o /tmp/dx-elevated-metro-test
 	/tmp/dx-elevated-metro-test
-	$(CXX) $(CXXFLAGS) tests/elevated_runtime.cpp -o /tmp/dx-elevated-runtime-test
+	$(CXX) $(CXXFLAGS) -pthread tests/elevated_runtime.cpp -o /tmp/dx-elevated-runtime-test
 	/tmp/dx-elevated-runtime-test
 	$(CXX) $(CXXFLAGS) tests/facade_mesh.cpp -o /tmp/dx-facade-mesh-test
 	/tmp/dx-facade-mesh-test

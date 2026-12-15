@@ -3,6 +3,8 @@
 #include <iostream>
 #include <iterator>
 #include <limits>
+#include <atomic>
+#include <thread>
 static std::string bytes(const std::string&p){std::ifstream f(p);return std::string(std::istreambuf_iterator<char>(f),{});}
 int main(){
  const std::string path="/tmp/dx-elevated-runtime-test",badpath=path+"-bad";std::remove(path.c_str());int ticks=0,visits=0,trips=0;
@@ -27,10 +29,10 @@ int main(){
   metro.save(path);metro.load(path);assert(metro.metro().current==1&&!metro.metro().riding);for(int i=0;i<260;i++){assert(metro.tick(back,.01));ticks++;}assert(metro.interact()&&!metro.state().player.visit.inside);assert(dx::metroStationAt(metro.state().player.body.x,metro.state().player.body.z,world.limit,6)==1);trips++;
  }
  // Guide uses the same immutable world snapshot and never moves the player.
- auto initial=dx::importElevated(dx::Save());dx::ElevatedRuntime guided(initial);auto assembled=guided.sceneMesh();assert(assembled.doors==guided.world().buildings.size()&&!assembled.sectors.empty());auto physics=guided.elevation().physics();dx::Player destination;assert(dx::groundPlacement(physics,0,-4,destination));auto before=guided.state().player.body;
+ auto initial=dx::importElevated(dx::Save());dx::ElevatedRuntime guided(initial);dx::ElevatedRuntime parallel(initial);std::atomic<const dx::ElevatedScene*> canonical(nullptr);std::atomic<bool> same(true);std::vector<std::thread> workers;for(int i=0;i<8;i++)workers.emplace_back([&]{const auto*scene=&parallel.scene();const dx::ElevatedScene*expected=nullptr;if(!canonical.compare_exchange_strong(expected,scene)&&expected!=scene)same=false;});for(auto&t:workers)t.join();assert(same);const auto&cached=guided.scene();assert(&cached==&guided.scene());auto assembled=guided.sceneMesh();assert(assembled.doors==guided.world().buildings.size()&&!assembled.sectors.empty());auto physics=guided.elevation().physics();dx::Player destination;assert(dx::groundPlacement(physics,0,-4,destination));auto before=guided.state().player.body;
  assert(guided.guideTo({destination.x,destination.y,destination.z}));assert(guided.guide().active&&guided.guide().remaining>3.9&&guided.state().player.body.z==before.z);dx::ElevatedInput input;input.forward=1;for(int i=0;i<90;i++){assert(guided.tick(input,.01));ticks++;}assert(guided.guide().arrived);guided.clearGuide();assert(!guided.guide().active);
  // Replacing a live world must also replace cached seed-dependent climate data.
- auto replacement=dx::importElevated(dx::Save());replacement.seed="EM250";dx::Save legacy;legacy.seed="EM250";replacement=dx::importElevated(legacy);dx::writeElevatedSave(path,replacement);guided.load(path);assert(guided.world().seed=="EM250"&&guided.state().seed=="EM250"&&!guided.guide().active);dx::ElevatedRuntime reference(replacement);guided.tick({},.1);reference.tick({},.1);assert(guided.state().weather.time==reference.state().weather.time&&guided.state().player.body.y==reference.state().player.body.y);
+ auto replacement=dx::importElevated(dx::Save());replacement.seed="EM250";dx::Save legacy;legacy.seed="EM250";replacement=dx::importElevated(legacy);dx::writeElevatedSave(path,replacement);guided.load(path);assert(guided.world().seed=="EM250"&&guided.state().seed=="EM250"&&!guided.guide().active);const auto&reloadedScene=guided.scene();assert(&reloadedScene==&guided.scene()&&reloadedScene.doors==guided.world().buildings.size());dx::ElevatedRuntime reference(replacement);guided.tick({},.1);reference.tick({},.1);assert(guided.state().weather.time==reference.state().weather.time&&guided.state().player.body.y==reference.state().player.body.y);
  bool badVolume=false;try{guided.audio(true,std::numeric_limits<float>::quiet_NaN());}catch(const std::exception&){badVolume=true;}assert(badVolume);
  std::remove(path.c_str());std::remove(badpath.c_str());std::cout<<"Sesión elevada: "<<ticks<<" ticks, "<<visits<<" edificios y "<<trips<<" viajes completos; física/pausa/clima/cámara/audio/guía/guardado/carga fallida/copia correctos (sin bucle gráfico)\n";
 }

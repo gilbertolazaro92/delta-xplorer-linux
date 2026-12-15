@@ -1,0 +1,64 @@
+name: Linux binary release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, i686]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install x86-64 dependencies
+        if: matrix.arch == 'x86_64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes g++ make pkg-config libsdl2-dev libgl-dev binutils python3
+      - name: Install i686 multilib dependencies
+        if: matrix.arch == 'i686'
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install --yes g++-multilib gcc-multilib make pkg-config python3 binutils libsdl2-dev:i386 libgl-dev:i386
+      - name: Package x86-64
+        if: matrix.arch == 'x86_64'
+        run: python3 tools/package.py --binary --arch x86_64
+      - name: Package i686
+        if: matrix.arch == 'i686'
+        env:
+          PKG_CONFIG_LIBDIR: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+        run: python3 tools/package.py --binary --arch i686
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeltaXplorer-Linux-${{ matrix.arch }}
+          path: ../DeltaXplorer-Linux-*-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: DeltaXplorer-Linux-*
+          merge-multiple: true
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(tr -d '\r\n' < VERSION | cut -d- -f1)
+          gh release create "v${version}" dist/*.tar.gz \
+            --title "Delta Xplorer Linux ${version}" \
+            --notes "Paquetes Linux binarios para x86-64 e i686. Extraer cada archivo completo y ejecutar ./iniciar.sh. Consulta LEEME.txt y README.md para requisitos y alcance. No certificado para Void/EM250."

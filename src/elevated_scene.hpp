@@ -4,12 +4,30 @@
 #include "facade_mesh.hpp"
 #include "entrance_facade.hpp"
 #include "park.hpp"
+#include "road_markings.hpp"
 #include "view_frame.hpp"
 #include <map>
 namespace dx {
 enum class ElevatedLayer {Ground,Building,Water};
 struct ElevatedSector {size_t first,count,lightFirst,lightCount;ElevatedLayer layer;ViewBounds bounds;};
 struct ElevatedScene {std::vector<Vertex> opaque,lights,water;std::vector<ElevatedSector> sectors;size_t doors=0,panels=0,parks=0,stations=0;};
+struct ElevatedDrawRange {ElevatedLayer layer;size_t first,count;};
+// Produces bounded client-array draw ranges; keeps water and night lights separate.
+inline std::vector<ElevatedDrawRange> elevatedVisibleRanges(const ElevatedScene&scene,const ViewFrame&camera,bool nightLights=true){
+ std::vector<ElevatedDrawRange> ranges;ranges.reserve(scene.sectors.size()*2);
+ for(const auto&s:scene.sectors){
+  const std::vector<Vertex>&geometry=s.layer==ElevatedLayer::Water?scene.water:scene.opaque;
+  if(s.layer!=ElevatedLayer::Ground&&s.layer!=ElevatedLayer::Building&&s.layer!=ElevatedLayer::Water)throw std::runtime_error("Capa de escena no válida");
+  if(s.count&&(s.first>geometry.size()||s.count>geometry.size()-s.first||s.count%3))throw std::runtime_error("Rango de geometría elevado no válido");
+  if(s.lightCount&&(s.lightFirst>scene.lights.size()||s.lightCount>scene.lights.size()-s.lightFirst||s.lightCount%3))throw std::runtime_error("Rango de luces elevado no válido");
+  for(double v:{s.bounds.low.x,s.bounds.low.y,s.bounds.low.z,s.bounds.high.x,s.bounds.high.y,s.bounds.high.z})if(!std::isfinite(v))throw std::runtime_error("Cota de sector no finita");
+  if(s.bounds.low.x>s.bounds.high.x||s.bounds.low.y>s.bounds.high.y||s.bounds.low.z>s.bounds.high.z)throw std::runtime_error("Cotas de sector invertidas");
+  if(!camera.visible(s.bounds))continue;
+  if(s.count)ranges.push_back({s.layer,s.first,s.count});
+  if(nightLights&&s.lightCount)ranges.push_back({ElevatedLayer::Building,s.lightFirst,s.lightCount});
+ }
+ return ranges;
+}
 inline void scenePlane(std::vector<Vertex>&out,const Rect&r,double y,float red,float green,float blue){
  const double xs[6]={r.x,r.x,r.x+r.w,r.x,r.x+r.w,r.x+r.w},zs[6]={r.z,r.z+r.d,r.z+r.d,r.z,r.z+r.d,r.z};
  for(int i=0;i<6;i++)out.push_back({float(xs[i]),float(y),float(zs[i]),red,green,blue});
@@ -27,6 +45,8 @@ inline ElevatedScene elevatedScene(const World&w){
   for(size_t i=0;i<source.size();i+=3){double x=(double(source[i].x)+source[i+1].x+source[i+2].x)/3,z=(double(source[i].z)+source[i+1].z+source[i+2].z)/3;auto&v=target[{int(std::floor(x/60)),int(std::floor(z/60))}];v.insert(v.end(),source.begin()+i,source.begin()+i+3);}
  };
  chunk(ground.terrain.vertices,chunks);chunk(ground.terraces.walls,chunks);chunk(river.banks,chunks);chunk(river.structures,chunks);chunk(river.water,waterChunks);
+ // Paint follows the same sampled terrain as the road surface instead of remaining at y=-.014.
+ for(const auto&group:roadMarkings(w.plan.n)){auto paint=roadPaintMesh(group);for(auto&v:paint)v.y=float(city.terrain().cityHeight(v.x,v.z)+.006);chunk(paint,chunks);}
  // Caps on parks are a ring, not a coplanar full slab under the grass.
  for(size_t i=0;i<w.plan.blocks.size();i++){
   const auto&b=w.plan.blocks[i];double y=city.blockBases[i]+.18;std::vector<Vertex> mesh;

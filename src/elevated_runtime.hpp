@@ -6,13 +6,15 @@
 #include "view_frame.hpp"
 #include "soundscape.hpp"
 #include "footsteps.hpp"
+#include <mutex>
 namespace dx {
 struct ElevatedInput {float forward=0,right=0,turn=0,look=0;bool run=false,jump=false;};
 struct ElevatedGuideStatus {bool active=false,arrived=false;double remaining=0;ElevatedPoint target={0,0,0};};
+struct ElevatedSceneCache {std::once_flag once;std::shared_ptr<const ElevatedScene> value;};
 // Headless orchestration. Owns every world-dependent snapshot; no SDL/GL or file IO per tick.
 class ElevatedRuntime {
  World world_;CityElevation city_;ExteriorPhysics physics_;ElevatedSave state_;ElevatedMetro metro_;Interior room_;
- std::shared_ptr<const ElevatedRouteGraph> graph_;ElevatedRoute route_;size_t waypoint_=0;
+ std::shared_ptr<const ElevatedRouteGraph> graph_;mutable std::shared_ptr<ElevatedSceneCache> sceneCache_=std::make_shared<ElevatedSceneCache>();ElevatedRoute route_;size_t waypoint_=0;
  bool paused_=false;float distance_=0;double lastDt_=0;LandingState landing_;uint32_t arrival_=0,weatherKey_=0;
  ElevatedMetroStep lastMetro_=ElevatedMetroStep::Idle;
  static World makeWorld(const ElevatedSave&s){validateElevated(s);World w;w.generate(s.seed);return w;}
@@ -58,8 +60,10 @@ class ElevatedRuntime {
  void save(const std::string&path)const{metro_.save(path,state_);}
  // Build first, then swap: errors preserve current world/session/trip/pause/guide.
  void load(const std::string&path){ElevatedRuntime next(readElevatedSave(path));swap(next);}
- void swap(ElevatedRuntime&other){using std::swap;swap(world_,other.world_);swap(city_,other.city_);swap(physics_,other.physics_);swap(state_,other.state_);swap(metro_,other.metro_);swap(room_,other.room_);swap(graph_,other.graph_);swap(route_,other.route_);swap(waypoint_,other.waypoint_);swap(paused_,other.paused_);swap(distance_,other.distance_);swap(lastDt_,other.lastDt_);swap(landing_,other.landing_);swap(arrival_,other.arrival_);swap(weatherKey_,other.weatherKey_);swap(lastMetro_,other.lastMetro_);}
- ElevatedScene sceneMesh()const{return elevatedScene(world_);}
+ void swap(ElevatedRuntime&other){using std::swap;swap(world_,other.world_);swap(city_,other.city_);swap(physics_,other.physics_);swap(state_,other.state_);swap(metro_,other.metro_);swap(room_,other.room_);swap(graph_,other.graph_);swap(sceneCache_,other.sceneCache_);swap(route_,other.route_);swap(waypoint_,other.waypoint_);swap(paused_,other.paused_);swap(distance_,other.distance_);swap(lastDt_,other.lastDt_);swap(landing_,other.landing_);swap(arrival_,other.arrival_);swap(weatherKey_,other.weatherKey_);swap(lastMetro_,other.lastMetro_);}
+ // Immutable world geometry is assembled once on first request and shared by render consumers.
+ const ElevatedScene& scene()const{const auto cache=sceneCache_;std::call_once(cache->once,[this,cache]{cache->value=std::make_shared<const ElevatedScene>(elevatedScene(world_));});return *cache->value;}
+ ElevatedScene sceneMesh()const{return scene();}
  ViewFrame camera(double aspect,double farPlane)const{const auto&p=state_.player;return viewFrame(p.body.x,p.body.y,p.body.z,p.yaw,p.pitch,aspect,farPlane);}
  AudioControl audio(bool enabled,float volume)const{
   if(!std::isfinite(volume)||volume<0||volume>1)throw std::runtime_error("Volumen de sesión no válido");

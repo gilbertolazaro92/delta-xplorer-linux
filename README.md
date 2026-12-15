@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.47, ronda 47 — fuentes
+# Delta Xplorer Linux — prototipo 0.52, ronda 52 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,16 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 52: caché concurrente de escena elevada (solo fuentes)
+
+La caché lazy de geometría de `ElevatedRuntime` se inicializa ahora con `std::call_once`; múltiples lectores concurrentes reciben la misma escena inmutable, incluso en el primer acceso. Copias comparten el bloque cacheado; la carga de otra sesión intercambia también dicho bloque, manteniendo separados mundo y geometría. Ocho lectores concurrentes probados y batería completa de 47 suites aprobada.
+
+## Ronda 51: validación segura de rangos elevados (solo fuentes)
+
+El selector `elevatedVisibleRanges` valida capas, límites de buffers en múltiplos de tres, rangos de luces y AABB finitas/ordenadas antes de devolver rangos filtrados por cámara. Las luces se pueden excluir para el pase diurno; geometría, agua y luces conservan buffers separados. Casos de índices desbordados y cotas NaN se rechazan, y la suite completa de 47 pruebas x64 pasa.
+
+Se intentó compilar x86-64 e i686 para publicar la versión, pero este entorno carece de `pkg-config`/cabeceras SDL2 y de cabeceras multilib C++; no se obtuvieron ELF y no se publicó release. No descargar artefactos binarios de versiones previas como sustituto.
 
 ## Ronda 47: ensamblado de escena elevada y fachadas compartidas (solo fuentes)
 
