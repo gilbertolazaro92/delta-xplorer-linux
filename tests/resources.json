@@ -1,0 +1,22 @@
+{
+  "interior": [
+    "assets/mesa.dxm",
+    "assets/silla.dxm"
+  ],
+  "furnishing": [
+    "assets/cama.dxm",
+    "assets/sofa.dxm",
+    "assets/planta.dxm",
+    "assets/lampara.dxm",
+    "assets/LICENSE-bed.txt",
+    "assets/LICENSE-sofa.txt",
+    "assets/LICENSE-houseplant.txt",
+    "assets/LICENSE-floor-lamp.txt"
+  ],
+  "terrain": [
+    "tests/terrain_reference.csv"
+  ],
+  "river": [
+    "tests/river_reference.csv"
+  ]
+}

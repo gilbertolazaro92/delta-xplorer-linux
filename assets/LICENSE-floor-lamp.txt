@@ -1,0 +1,13 @@
+Lamp Round Floor / lampRoundFloor — Kenney, Furniture Kit. CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Author/license: https://kenney.nl/assets/furniture-kit
+Selected B: https://poly.pizza/m/8LiDIfXVLi
+GLB redistribution: https://github.com/vosc0/school2/blob/main/lampRoundFloor.glb
+Mesh identified as Mesh lampRoundFloor; original redistributed GLB retained.
+76 triangles, two supplied diffuse colors. Centered/grounded; fit .34 x 1.71 x .34 m
+(width/height/depth); inverse-transpose normals, offline material batches.
+Metal uses game Lambert lighting; lamp shade uses unlit material with day/night
+brightness matching prior lampHead behavior (.55 daytime, 1 nighttime multiplier).
+No extra point lights or collision obstacles added. Existing placements retained.
+76 triángulos, colores del GLB conservados; escala al espacio existente.
+Pantalla adaptada al brillo día/noche anterior; sin luces puntuales adicionales.

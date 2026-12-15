@@ -1,0 +1,11 @@
+Chair — Quaternius, Modular Dungeons Pack. CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Author license: https://quaternius.com/packs/modulardungeon.html
+Selected model B: https://poly.pizza/m/zMmKNm8w4a
+GLB redistribution: https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/modular_dungeon_1/Chair.glb
+1298 original triangles, 3 original diffuse material colors. GLB retained.
+Changes: Z-up to Y-up, centered/grounded, scaled to 0.46 x 0.995 x 0.49 m
+(width/height/depth) for existing interior furniture; inverse-transpose normals.
+Geometry embedded offline in material batches. Existing placement and collision
+behavior preserved. / Geometría original integrada sin conexión; rotación,
+centrado y escala al espacio existente, normales corregidas, colores originales.

@@ -1,0 +1,14 @@
+Bed Double / bedDouble — Kenney, Furniture Kit. CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Author and license: https://kenney.nl/assets/furniture-kit
+Selected B: https://poly.pizza/m/wcmbCZ63mg
+Redistribution: https://github.com/alimzhantt/Final-Project-AR-Alimzhan-T.-Sultan-M.-/blob/main/models/bed.glb
+Repository credits bed.glb as Kenney Furniture Kit bedDouble under CC0.
+Original redistributed GLB retained. 264 rendered triangles; four supplied diffuse materials.
+Conversion traverses the active glTF scene, composing parent/child transforms
+for bed frame, cover and two pillow instances; unused meshes are not rendered.
+Centered/grounded, scaled to 1.50 x 0.85 x 2.00 m (width/height/depth), rotated
+for existing swap orientation, inverse-transpose normals, offline batches.
+Existing bed collider calls unchanged. Lighting adapted to game Lambert.
+Transformaciones padre/hijos conservadas en estructura, manta y dos cojines.
+Centrado, escala al espacio existente y normales corregidas. Sin conexión.

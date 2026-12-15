@@ -1,0 +1,15 @@
+Lounge Sofa / loungeSofa — Kenney, Furniture Kit. CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Author and license: https://kenney.nl/assets/furniture-kit
+Selected B: https://poly.pizza/m/jMu2iCmGxU
+GLB redistribution (mesh name: Mesh loungeSofa):
+https://github.com/alimzhantt/Final-Project-AR-Alimzhan-T.-Sultan-M.-/blob/main/models/sofa.glb
+Repository credits this file as Kenney Furniture Kit loungeSofa under CC0.
+128 triangles in this GLB revision (Poly Pizza displays 256); two flat diffuse
+materials as supplied by the redistribution, without external textures.
+Changes: centered, grounded, scaled to 1.90 x 1.02 x 0.85 m (width/height/depth),
+rotated to existing placement, inverse-transpose normals, offline material batches.
+Existing sofa collider calls unchanged. Lambert lighting used in place of unlit.
+Revisión GLB redistribuida: 128 triángulos, dos materiales; la ficha muestra 256.
+Centrado, apoyo en suelo, escala al espacio existente y normales corregidas.
+Iluminación Lambert adaptada al motor; posiciones y llamadas de colisión conservadas.

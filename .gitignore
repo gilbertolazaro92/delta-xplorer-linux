@@ -1,0 +1,16 @@
+# Build outputs
+/delta-xplorer
+/delta-xplorer-i686
+/build/
+/dist/
+*.o
+*.a
+*.so
+
+# Test cache
+/.cache/
+
+# Editor and OS files
+.DS_Store
+*~
+*.swp

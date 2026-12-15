@@ -1,0 +1,78 @@
+DELTA XPLORER LINUX — PROTOTIPO 0.47 — PLANTILLA PARA PRÓXIMO HITO
+
+La arquitectura y los símbolos mínimos observados figuran al principio.
+Extrae la carpeta completa y ejecuta ./iniciar.sh desde terminal.
+Mantén assets/ junto al ejecutable. No requiere Python ni Internet para jugar.
+
+DEPENDENCIAS Y COMPATIBILIDAD
+SDL2 libSDL2-2.0.so.0, OpenGL libGL.so.1, glibc, libstdc++.so.6 y libgcc_s.so.1
+de la MISMA arquitectura. Compilado en Debian13: no es paquete Void ni binario
+universal. i686 es ELF32 x86 (-m32 -march=i686 -mfpmath=387) y necesita
+/lib/ld-linux.so.2. No compatible con musl. Si faltan versiones/dependencias,
+compila las fuentes en tu Void; NO reemplaces libc ni copies bibliotecas Debian.
+
+EJEMPLOS
+ ./iniciar.sh --resolucion 1024x600 --calidad baja --diagnostico
+ ./iniciar.sh --noche
+ ./iniciar.sh --sala 5
+ ./iniciar.sh --clima lluvia --clima-auto
+ ./iniciar.sh --sin-audio
+ ./iniciar.sh --sin-ajustes --resolucion 640x480 --volumen 15
+
+CONTROLES
+WASD mover | Flechas mirar | M ratón | Shift correr | Espacio salto interior
+E entrar/salir o embarcar | J destino metro | H ayuda | P pausa
+Tab minimapa | O plano urbano exterior | G estación | K acceso cercano
+U recalcular ruta | Retroceso quitar destino
+Plano abierto: clic izquierdo dentro fija punto libre; clic derecho quita.
+P no reanuda hasta cerrar plano con O. Conserva pausa previa; perder foco
+mantiene pausa al cerrar. No teletransporta ni ajusta destino silenciosamente.
+F1/F2 calidad | F3 métricas | F4 diagnóstico | F6 resolución | F11 completa
+F5 guardar partida | F9 cargar | F10 guardar ajustes
+T hora | C reloj | V clima | B clima automático
+N silencio | F7/F8 volumen | R reiniciar ciudad | Esc salir
+
+PARTIDA Y AJUSTES
+SDL_GetPrefPath, normalmente ~/.local/share/DeltaXplorer/Linux/:
+partida.dxsave (DXSAVE4), ajustes.cfg (DXCFG1) y diagnostico.txt.
+Perfil guarda preset de resolución, calidad, volumen, silencio y minimapa.
+Al salir normalmente guarda si falta/cambia; F10 guarda explícitamente.
+Perfil corrupto: aviso/defaults y se conserva sin autoscritura; F10 reemplaza.
+--sin-ajustes no lee/escribe perfil, ni F10; no bloquea partida/diagnóstico.
+CLI resolución/calidad/volumen prevalece sobre perfil y puede persistir al salir.
+F9 conserva semántica: calidad/mapa de la partida prevalecen después.
+Fullscreen/captura/tamaño arbitrario de ventana/plano/destino/ruta no persisten.
+--sin-audio es de sesión. Errores de guardado se informan sin abortar el juego.
+
+ALCANCE
+Ciudad procedural inicial, accesos/interiores y cuatro estaciones de metro.
+Metro: baja al andén, J destino y E junto a marca violeta; viaje temporizado.
+P pausa; F5 bloqueado en viaje; F9 restaura/cancela. Sin tren 3D ni túneles.
+Rutas orientativas por calles/espacio libre; al desviarte usa U. No navmesh
+universal, ruta global óptima ni movimiento automático. Punto libre al llegar
+no es necesariamente puerta. Cielo/sonido estilizados, sin astronomía real.
+
+PRUEBAS DEL ÚLTIMO HITO 0.32
+30 suites lógica en x64/i686 y ASan/UBSan x64. 18 escenarios gráficos y
+10 de perfiles entre reinicios por arquitectura, también paquetes extraídos.
+Revisión visual puntual de plano/puerta/luna. Mesa software GL1.4, Xvfb y
+audio dummy: NO prueba de escucha, GPU/latencia/FPS o Void/EM250 reales.
+No se garantiza rendimiento en el Atom. Audio procedural sin grabaciones.
+Paridad de ciudad, terreno/río, contenidos y metro completo aún pendientes.
+
+FUENTES 0.33 (SIN EJECUTABLE NUEVO)
+Ventanas/cornisas octogonales y filas superiores de torres. Pase nocturno
+integrado en sectores existentes; no huecos ni luces físicas nuevas.
+Solo lógica/sintaxis probadas; aspecto/GL/coste pendientes. Binarios 0.32
+no incluyen esto. Las pruebas de hito anteriores se refieren solo a 0.32.
+
+FUENTES 0.34 (SIN EJECUTABLE NUEVO)
+Senderos/plazas en parques, visibles en plano; L guía al parque cercano.
+Pavimento/césped distinguidos en pasos. Sin árboles/bancos sustitutos.
+Pendiente ejecución gráfica; binarios0.32 no incluyen rondas33/34.
+
+FUENTES 0.47 (SIN EJECUTABLE NUEVO)
+Base independiente de relieve/cauce/malla contrastada con JavaScript original.
+NO activada en ciudad/render/física; sin agua/puentes aún. Necesita integrar
+cotas, soporte y partidas antes de hacerse jugable. Pruebas C++ aprobadas;
+no ejecución gráfica. Binarios0.32 no incluyen rondas33–35.

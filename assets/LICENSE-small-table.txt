@@ -1,0 +1,14 @@
+Small Table / Table_Small — Quaternius, Modular Dungeons Pack
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Author license: https://quaternius.com/packs/modulardungeon.html
+Selected model: https://poly.pizza/m/rAEBvfb1FT
+GLB redistribution: https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/modular_dungeon_1/Table_Small.glb
+
+804 original triangles, 3 materials. GLB retained in assets.
+Changes: axis rotation, centering/grounding and normalized bounds, expanded
+material batches. At runtime scaled independently to existing table dimensions;
+inverse-transpose normals preserve lighting. Original diffuse material colors.
+Existing interior layout, table footprints and collision behavior unchanged.
+Cambios: rotación de ejes, centrado/base a cero, geometría por materiales,
+escalado a tamaños existentes con normales corregidas. Colores originales.
+Sin cambios de distribución ni comportamiento de colisiones.

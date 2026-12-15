@@ -1,0 +1,10 @@
+Houseplant — Quaternius, Ultimate House Interior Pack. CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Selection B: https://poly.pizza/m/f6GPjbEgg0 (245 triangles)
+Original redistributor: https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/house_interior_pack/Houseplant_1.glb
+245 triangles; source GLB and supplied diffuse materials retained. Scene transforms
+baked; centered/grounded, scaled to .60 x .92 x .60 m. Inverse transpose normals.
+Replaces interior plant helper only. No RNG/collision changes; exterior planter
+J-Toastie remains pending and is not substituted by this plant.
+Planta B, 245 triángulos; sustituye solo macetas interiores, sin cambios RNG ni
+colisiones. Jardinera exterior pendiente no sustituida. Lambert material adaptation.
