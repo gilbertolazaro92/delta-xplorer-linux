@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.68, ronda 68 — fuentes
+# Delta Xplorer Linux — prototipo 0.69, ronda 69 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 69: previsualización OpenGL de escena elevada
+
+`--vista-elevada` compone la escena elevada de la ciudad activa y la dibuja con OpenGL 1.4 mediante los rangos compactados de `ElevatedFramePlan`: buffer opaco, agua y luces nocturnas se mantienen separados. La altura de cámara se coloca sobre el terreno muestreado. Es una previsualización explícita, no sustituye movimiento/colisiones/visita/clima/UI de la ciudad plana ni activa la escena elevada para jugar. `--prueba-vista-elevada` valida en CI bajo Xvfb/Mesa que hay sectores/lotes visibles y que no hay error GL. El coste de generación, FPS y aspecto requieren inspección en hardware real antes de activar el render en juego.
 
 ## Ronda 68: foco de ratón y teclado independiente
 

@@ -1,9 +1,9 @@
-DELTA XPLORER LINUX — FUENTES 0.62 — SIN BINARIO NUEVO
+DELTA XPLORER LINUX — FUENTES 0.69 — SIN BINARIO NUEVO
 
 El último binario publicado es v0.52 (i686 y x86-64); no incluye las funciones
-posteriores descritas en README.md. El menú de pausa clicable corresponde a las
-fuentes 0.62; guardar/cargar se añadió en 0.63 y volumen desde pausa en 0.64 y silencio desde pausa en 0.65.
-Recompila las fuentes para utilizar esas funciones.
+posteriores descritas en README.md. Las fuentes 0.69 añaden una previsualización
+OpenGL de la escena elevada (`--vista-elevada`), todavía no conectada al gameplay.
+Recompila las fuentes para probarla; no es parte de los binarios publicados.
 
 La arquitectura y los símbolos mínimos observados figuran al principio.
 Extrae la carpeta completa y ejecuta ./iniciar.sh desde terminal.

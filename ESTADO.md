@@ -1,6 +1,8 @@
-# Estado — ronda 68, prototipo 0.68 (fuentes; release 0.52 disponible)
+# Estado — ronda 69, prototipo 0.69 (fuentes; release 0.52 disponible)
 
 ## Implementación
+
+Ronda 69: `--vista-elevada` genera y muestra una previsualización GL1.4 con `ElevatedFramePlan`, buffers client-side compactados en pases opaco/agua/luces y cámara sobre `CityHeight`. `--prueba-vista-elevada` requiere lotes/sectores visibles y GL_NO_ERROR; workflow CI tiene smoke Xvfb/Mesa dedicado. No cambia física/render normal ni lo activa como gameplay: sin interacción elevada, coste/FPS o evaluación visual objetivo.
 
 Ronda 68: `pauseHover` (puntero) y `pauseFocus` (↑/↓) están separados; hover válido gana el realce visual, salir de los botones vuelve a mostrar foco de teclado. Click actualiza hover y limpia el foco; Space activa foco y si falta recurre a hover/Continuar. Evita que motion sintético de SDL borre selección de teclado.
 
