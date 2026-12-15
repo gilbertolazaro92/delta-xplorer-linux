@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.63, ronda 63 — fuentes
+# Delta Xplorer Linux — prototipo 0.64, ronda 64 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 64: audio accesible desde pausa
+
+El menú de pausa permite bajar/subir volumen en pasos de 10 puntos porcentuales, con límites 0–100 %, y refleja el nivel actual. Cambia el control del callback activo inmediatamente; se conserva el ajuste al guardar perfil al salir/F10, sin alterar semántica de silencio N ni preferencias. El smoke SDL verifica un incremento de 35 a 45 % sin dispositivo de audio; los botones tienen pruebas HiDPI.
 
 ## Ronda 63: guardar y cargar desde pausa
 

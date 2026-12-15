@@ -2,8 +2,8 @@ DELTA XPLORER LINUX — FUENTES 0.62 — SIN BINARIO NUEVO
 
 El último binario publicado es v0.52 (i686 y x86-64); no incluye las funciones
 posteriores descritas en README.md. El menú de pausa clicable corresponde a las
-fuentes 0.62; guardar/cargar desde pausa se añadió en fuentes 0.63. Recompila
-las fuentes para utilizar esas funciones.
+fuentes 0.62; guardar/cargar se añadió en 0.63 y volumen desde pausa en 0.64.
+Recompila las fuentes para utilizar esas funciones.
 
 La arquitectura y los símbolos mínimos observados figuran al principio.
 Extrae la carpeta completa y ejecuta ./iniciar.sh desde terminal.
