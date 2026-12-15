@@ -1,6 +1,8 @@
-# Estado — ronda 69, prototipo 0.69 (fuentes; release 0.52 disponible)
+# Estado — ronda 70, prototipo 0.70 (fuentes; release 0.52 disponible)
 
 ## Implementación
+
+Ronda 70: prueba de render elevada lee depth-buffer y exige ≥100 píxeles con profundidad escrita, más lotes/sectores y GL_NO_ERROR; confirma rasterización Mesa, no solo draw-call aceptado. No mide color ni calidad visual humana.
 
 Ronda 69: `--vista-elevada` genera y muestra una previsualización GL1.4 con `ElevatedFramePlan`, buffers client-side compactados en pases opaco/agua/luces y cámara sobre `CityHeight`. `--prueba-vista-elevada` requiere lotes/sectores visibles y GL_NO_ERROR; workflow CI tiene smoke Xvfb/Mesa dedicado. No cambia física/render normal ni lo activa como gameplay: sin interacción elevada, coste/FPS o evaluación visual objetivo.
 

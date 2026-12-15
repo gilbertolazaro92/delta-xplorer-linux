@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.69, ronda 69 — fuentes
+# Delta Xplorer Linux — prototipo 0.70, ronda 70 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 70: evidencia de fragmentos de escena elevada
+
+El smoke gráfico lee el depth-buffer tras dibujar la previsualización y exige al menos 100 píxeles con profundidad escrita, además de rangos/lotes visibles y ausencia de error GL. Distingue una llamada draw válida de una escena que no llegó a rasterizar geometría en Xvfb/Mesa. No mide fidelidad de color ni reemplaza inspección humana/GPU real.
 
 ## Ronda 69: previsualización OpenGL de escena elevada
 
