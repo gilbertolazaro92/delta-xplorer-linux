@@ -2,16 +2,18 @@
 #define DX_PAUSE_MENU_HPP
 #include <initializer_list>
 namespace dx {
-enum class PauseMenuAction {None,Resume,SensitivityDown,SensitivityUp,Quit};
+enum class PauseMenuAction {None,Resume,Save,Load,SensitivityDown,SensitivityUp,Quit};
 struct PauseMenuPoint {int x,y;PauseMenuPoint(int px=0,int py=0):x(px),y(py){}};
 struct PauseMenuRect {double x,y,w,h;};
 inline PauseMenuRect pauseMenuRect(PauseMenuAction action,int width,int height){
  const double cx=width/2.,cy=height/2.;
  switch(action){
-  case PauseMenuAction::Resume:return {cx-160,cy-48,320,30};
-  case PauseMenuAction::SensitivityDown:return {cx-180,cy-10,32,32};
-  case PauseMenuAction::SensitivityUp:return {cx+148,cy-10,32,32};
-  case PauseMenuAction::Quit:return {cx-160,cy+30,320,30};
+  case PauseMenuAction::Resume:return {cx-160,cy-108,320,30};
+  case PauseMenuAction::Save:return {cx-160,cy-70,320,30};
+  case PauseMenuAction::Load:return {cx-160,cy-32,320,30};
+  case PauseMenuAction::SensitivityDown:return {cx-180,cy+8,32,32};
+  case PauseMenuAction::SensitivityUp:return {cx+148,cy+8,32,32};
+  case PauseMenuAction::Quit:return {cx-160,cy+52,320,30};
   default:return {0,0,0,0};
  }
 }
@@ -19,9 +21,9 @@ inline PauseMenuPoint pauseMenuCenter(PauseMenuAction action,int width,int heigh
  const auto r=pauseMenuRect(action,width,height);return {int(r.x+r.w/2),int(r.y+r.h/2)};
 }
 inline PauseMenuAction pauseMenuPick(int mouseX,int mouseY,int logicalW,int logicalH,int drawableW,int drawableH){
- if(logicalW<=0||logicalH<=0||drawableW<=0||drawableH<=0||mouseX<0||mouseY<0||mouseX>=logicalW||mouseY>=logicalH||drawableW<420||drawableH<164)return PauseMenuAction::None;
+ if(logicalW<=0||logicalH<=0||drawableW<=0||drawableH<=0||mouseX<0||mouseY<0||mouseX>=logicalW||mouseY>=logicalH||drawableW<420||drawableH<250)return PauseMenuAction::None;
  const double x=double(mouseX)*drawableW/logicalW,y=double(mouseY)*drawableH/logicalH;
- for(auto action:{PauseMenuAction::Resume,PauseMenuAction::SensitivityDown,PauseMenuAction::SensitivityUp,PauseMenuAction::Quit}){
+ for(auto action:{PauseMenuAction::Resume,PauseMenuAction::Save,PauseMenuAction::Load,PauseMenuAction::SensitivityDown,PauseMenuAction::SensitivityUp,PauseMenuAction::Quit}){
   const auto r=pauseMenuRect(action,drawableW,drawableH);
   if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return action;
  }

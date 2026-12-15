@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.62, ronda 62 — fuentes
+# Delta Xplorer Linux — prototipo 0.63, ronda 63 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 63: guardar y cargar desde pausa
+
+El menú de pausa agrega Guardar partida y Cargar partida. Usa las mismas rutinas/archivo DXSave actuales que F5/F9: los errores se muestran como aviso y no abortan; guardar durante un viaje de metro sigue bloqueado, y carga válida conserva la sesión pausada. El smoke SDL automatizado abre pausa, guarda, carga, cambia sensibilidad y reanuda mediante clicks. Seis zonas se prueban en escalas HiDPI, y se rechazan ventanas menores que el panel de 420×250.
 
 ## Ronda 62: menú de pausa con ratón
 

@@ -1,6 +1,8 @@
-# Estado — ronda 62, prototipo 0.62 (fuentes; release 0.52 disponible)
+# Estado — ronda 63, prototipo 0.63 (fuentes; release 0.52 disponible)
 
 ## Implementación
+
+Menú de pausa extendido: Guardar/Cargar usan el mismo slot DXSave que F5/F9 y dejan la sesión pausada; fallos reportan mensaje al HUD. No se permite guardar durante viaje de metro, igual que F5. Panel 420×250, seis zonas de click; ventanas/drawables menores se rechazan para evitar acciones invisibles. Smoke SDL hace guardar-cargar-sensibilidad-reanudar y comprueba archivo y estado.
 
 Vista con ratón: captura relativa activa al arrancar; movimiento horizontal gira yaw, vertical mira arriba/abajo con sensibilidad base 0.12°/px, configurable con --sensibilidad-raton .01..1.0 o [ / ] durante la sesión; límites pitch±75°. M alterna liberar/capturar; pausa/mapa pierden captura y reanudar/cerrar mapa la recupera. DXCFG2 persiste sensibilidad; DXCFG1 se lee con default 0.12. CLI tiene precedencia; --sin-ajustes omite perfil. Flechas siguen disponibles. --prueba-raton inyecta deltas/teclas SDL; smoke.py --mouse-only ejecuta el escenario bajo Xvfb/Mesa e inicia proceso nuevo para verificar persistencia.
 
