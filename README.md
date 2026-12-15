@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.59, ronda 59 — fuentes
+# Delta Xplorer Linux — prototipo 0.60, ronda 60 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 60: sensibilidad ajustable del ratón
+
+La sensibilidad inicial es 0,12°/píxel; CLI `--sensibilidad-raton` acepta 0,01–1,0°/píxel con validación estricta y sin alterar ajustes/partidas guardadas. Las teclas `[` / `]` reducen/aumentan 0,02°/píxel, con topes y aviso en HUD. El smoke SDL fija 0,2°/píxel y verifica el giro; la suite unitaria rechaza ocho valores mal formados/fuera de rango. Las flechas siguen sin cambiar.
 
 ## Ronda 59: liberar/recapturar durante la prueba interactiva
 
@@ -862,6 +866,7 @@ Se entregan fuentes/recursos y, en los hitos solicitados, paquetes binarios Debi
 | WASD / Shift | Mover / correr |
 | Ratón relativo / Flechas | Mirar (activo al iniciar) / mirar de forma discreta |
 | M | Liberar/capturar ratón |
+| [ / ] | Reducir/aumentar sensibilidad (0,02°/píxel) |
 | E | Entrar/salir; en andén, embarcar hacia el destino seleccionado |
 | J | Seleccionar destino de metro |
 | Espacio | Saltar dentro de interiores |

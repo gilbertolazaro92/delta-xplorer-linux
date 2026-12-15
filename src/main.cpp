@@ -176,7 +176,7 @@ static void minimap(float x,float z,float yaw,int width,int height,bool expanded
 }
 int main(int argc,char** argv){
  bool audioWanted=true,audioMuted=false,useSettings=true,map=true;float audioVolume=.35f;dx::SettingsOverrides settingsOverrides;
- float hour=12;bool clock=false;dx::WeatherState climate;dx::ThunderState thunder;dx::LandingState landing;dx::MetroService metro;uint32_t audioArrival=0;uint32_t weatherKey=0;
+ float hour=12,mouseSensitivity=.12f;bool clock=false;dx::WeatherState climate;dx::ThunderState thunder;dx::LandingState landing;dx::MetroService metro;uint32_t audioArrival=0;uint32_t weatherKey=0;
  int frames=0;std::string seed="Habana";bool diagnostic=false;int quality=0;int windowWidth=800,windowHeight=600,startVariant=0;bool startInterior=false,routeTest=false,loadAtStart=false,uiTest=false,heightsTest=false,subwayTest=false,integrationTest=false,metroTest=false,mapTest=false,thunderTest=false,landingTest=false,settingsTest=false,mouseTest=false;
  for(int i=1;i<argc;i++){
   if(!std::strcmp(argv[i],"--diagnostico"))diagnostic=true;
@@ -185,6 +185,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--resolucion")&&i+1<argc){settingsOverrides.resolution=true;std::string r=argv[++i];if(r=="640x480"){windowWidth=640;windowHeight=480;}else if(r=="800x600"){windowWidth=800;windowHeight=600;}else if(r=="1024x600"){windowWidth=1024;windowHeight=600;}else{std::cerr<<"Resolución no válida\n";return 1;}}
   else if(!std::strcmp(argv[i],"--sin-audio"))audioWanted=false;
   else if(!std::strcmp(argv[i],"--volumen")){settingsOverrides.volume=true;if(i+1>=argc){std::cerr<<"Falta volumen 0..100\n";return 1;}char* end=nullptr;long n=std::strtol(argv[++i],&end,10);if(!end||end==argv[i]||*end||n<0||n>100){std::cerr<<"Volumen no válido: 0..100\n";return 1;}audioVolume=float(n)/100;}
+  else if(!std::strcmp(argv[i],"--sensibilidad-raton")){if(i+1>=argc||!dx::parseMouseSensitivity(argv[++i],mouseSensitivity)){std::cerr<<"Sensibilidad de ratón no válida: use 0.01..1.0 grados/píxel\n";return 1;}}
   else if(!std::strcmp(argv[i],"--clima")){if(i+1>=argc||!dx::parseWeather(argv[++i],climate.mode)){std::cerr<<"Clima no válido: despejado, lluvia, nieve, niebla o tormenta\n";return 1;}}
   else if(!std::strcmp(argv[i],"--clima-auto"))climate.automatic=true;
   else if(!std::strcmp(argv[i],"--noche"))hour=0;
@@ -205,7 +206,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--interior"))startInterior=true;
   else if(!std::strcmp(argv[i],"--recursos")&&i+1<argc)assetDirectory=argv[++i];
   else if(!std::strcmp(argv[i],"--calidad")&&i+1<argc){settingsOverrides.quality=true;std::string q=argv[++i];if(q=="media")quality=1;else if(q=="baja")quality=0;else {std::cerr<<"Calidad no válida: use baja o media\n";return 1;}}
-  else {std::cout<<"Delta Xplorer Linux — prototipo 0.47\nOpciones: --sin-ajustes --sala 1..5 --sin-audio --volumen 0..100 --clima despejado|lluvia|nieve|niebla|tormenta --clima-auto --diagnostico --fotogramas N --semilla NOMBRE --calidad baja|media --recursos RUTA --interior --cargar --resolucion 640x480|800x600|1024x600\nWASD: mover | Flechas: mirar | R: reiniciar | P: pausa | Ratón: mirar (M: activar/desactivar) | F11: pantalla completa | F1/F2: calidad | Tab: minimapa | O: plano | E: entrar/salir | G: estación | K: acceso cercano | L: parque | U: recalcular ruta | Retroceso: quitar guía | Esc: salir\n";return 0;}
+  else {std::cout<<"Delta Xplorer Linux — prototipo 0.47\nOpciones: --sin-ajustes --sala 1..5 --sin-audio --volumen 0..100 --sensibilidad-raton 0.01..1.0 --clima despejado|lluvia|nieve|niebla|tormenta --clima-auto --diagnostico --fotogramas N --semilla NOMBRE --calidad baja|media --recursos RUTA --interior --cargar --resolucion 640x480|800x600|1024x600\nWASD: mover | Flechas: mirar | R: reiniciar | P: pausa | Ratón: mirar (M: activar/desactivar) | F11: pantalla completa | F1/F2: calidad | Tab: minimapa | O: plano | E: entrar/salir | G: estación | K: acceso cercano | L: parque | U: recalcular ruta | Retroceso: quitar guía | Esc: salir\n";return 0;}
  }
  weatherKey=dx::hash32(seed);
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_TIMER)!=0){std::cerr<<"No se pudo iniciar SDL: "<<SDL_GetError()<<'\n';return 1;}
@@ -302,7 +303,7 @@ int main(int argc,char** argv){
      }
     }
    }
-   if(e.type==SDL_MOUSEMOTION&&mouse&&!paused)dx::applyMouseLook(yaw,pitch,e.motion.xrel,e.motion.yrel);
+   if(e.type==SDL_MOUSEMOTION&&mouse&&!paused)dx::applyMouseLook(yaw,pitch,e.motion.xrel,e.motion.yrel,mouseSensitivity);
    if(e.type==SDL_KEYDOWN&&!e.key.repeat){switch(e.key.keysym.sym){
     case SDLK_ESCAPE:running=false;break;
     case SDLK_r:landing.reset();thunder.reset();cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(seed);metro.reset(0);visit=dx::Visit();body=dx::Player();x=z=yaw=pitch=0;break;
@@ -340,6 +341,8 @@ int main(int argc,char** argv){
     case SDLK_o:if(!cityMap.toggle(visit.inside,paused))message="El plano urbano se abre desde el exterior";else message=cityMap.open?"G: estación | K: acceso | L: parque | U: recalcular":"Plano cerrado";SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);break;
     case SDLK_p:if(!cityMap.togglePause(paused))message="Cierra el plano con O antes de continuar";SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);break;
     case SDLK_m:mouse=!mouse;if(SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE)!=0){mouse=false;message="No se pudo capturar el ratón";std::cerr<<message<<'\n';}else message=paused?(mouse?"Ratón disponible al reanudar":"Ratón liberado"):(mouse?"Ratón capturado":"Ratón liberado");break;
+    case SDLK_LEFTBRACKET:mouseSensitivity=std::max(.01f,mouseSensitivity-.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";break;
+    case SDLK_RIGHTBRACKET:mouseSensitivity=std::min(1.f,mouseSensitivity+.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";break;
     case SDLK_TAB:map=!map;break;
     case SDLK_F1:quality=0;break;case SDLK_F2:quality=1;break;
     case SDLK_F11:if(SDL_SetWindowFullscreen(win,fullscreen?0:SDL_WINDOW_FULLSCREEN_DESKTOP)==0)fullscreen=!fullscreen;break;
@@ -348,9 +351,9 @@ int main(int argc,char** argv){
   }
   if(mouseTest){
    bool failed=count==0&&!mouse;
-   if(count==0)failed=failed||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
-   if(count==1)failed=failed||mouse||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
-   if(count==2)failed=failed||!mouse||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
+   if(count==0)failed=failed||std::abs(yaw-100*mouseSensitivity)>.001f||std::abs(pitch+50*mouseSensitivity)>.001f;
+   if(count==1)failed=failed||mouse||std::abs(yaw-100*mouseSensitivity)>.001f||std::abs(pitch+50*mouseSensitivity)>.001f;
+   if(count==2)failed=failed||!mouse||std::abs(yaw-100*mouseSensitivity)>.001f||std::abs(pitch+50*mouseSensitivity)>.001f;
    if(count==3)failed=failed||pitch!=75.f;
    if(count==4)failed=failed||pitch!=-75.f;
    if(failed){std::cerr<<"Falló prueba de mirada con ratón en fotograma "<<count<<" | yaw="<<yaw<<" pitch="<<pitch<<" capturado="<<mouse<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 11;}
@@ -440,7 +443,7 @@ int main(int argc,char** argv){
   hud.begin(w,h);hud.panel(4,4,float(w-8),50);hud.text(12,8,cityMap.open?std::string("PLANO URBANO | O: cerrar | Simulación en pausa"):visit.inside?((visit.variant==3?"Acceso subterráneo | Escalera: subir para salir":visit.variant==4?"Sala amueblada | Puerta azul: E para salir":"Interior "+std::to_string(visit.variant+1)+" | Puerta azul: E para salir")):outsideTitle,std::max(1,(w-24)/8));hud.text(12,28,message,std::max(1,(w-24)/8));
   if(metrics&&!cityMap.open){std::ostringstream t;t<<"FPS aprox.: "<<int(fps)<<" | Tris enviados: "<<submitted<<" | Lotes: "<<visible<<" | Altura: "<<body.y;hud.panel(4,58,float(w-8),24);hud.text(12,62,t.str(),std::max(1,(w-24)/8));}
   if(paused&&!cityMap.open){hud.panel(4,float(h/2-18),float(w-8),32);hud.text(12,float(h/2-12),"PAUSA - P para continuar",std::max(1,(w-24)/8));}
-  if(help&&!cityMap.open){hud.panel(4,90,float(w-8),292);const char* lines[]={"AYUDA - H para cerrar","WASD: mover | Ratón: mirar | M: liberar/capturar","E: acceso azul/violeta | Shift: correr","P: pausa | Tab: minimapa | O: plano | R: reiniciar ciudad","F1: calidad baja | F2: calidad media","F3: métricas | F4: guardar diagnóstico","F5: partida | F9: cargar | F10: ajustes", "F6: resolución de ventana","T: hora | C: reloj | V: clima | B: automático","N: silencio | F7/F8: volumen", "Metro: J destino | E en andén para viajar", "G: estación | K: acceso | L: parque cercano", "U: recalcular ruta | Borrar: quitar destino", "Espacio: saltar (solo interiores)","F11: pantalla completa | Esc: salir"};for(size_t i=0;i<sizeof(lines)/sizeof(lines[0]);i++)hud.text(12,float(96+i*18),lines[i],std::max(1,(w-24)/8));}
+  if(help&&!cityMap.open){hud.panel(4,90,float(w-8),292);const char* lines[]={"AYUDA - H para cerrar","WASD: mover | Ratón: mirar | M captura | [ ] sensibilidad","E: acceso azul/violeta | Shift: correr","P: pausa | Tab: minimapa | O: plano | R: reiniciar ciudad","F1: calidad baja | F2: calidad media","F3: métricas | F4: guardar diagnóstico","F5: partida | F9: cargar | F10: ajustes", "F6: resolución de ventana","T: hora | C: reloj | V: clima | B: automático","N: silencio | F7/F8: volumen", "Metro: J destino | E en andén para viajar", "G: estación | K: acceso | L: parque cercano", "U: recalcular ruta | Borrar: quitar destino", "Espacio: saltar (solo interiores)","F11: pantalla completa | Esc: salir"};for(size_t i=0;i<sizeof(lines)/sizeof(lines[0]);i++)hud.text(12,float(96+i*18),lines[i],std::max(1,(w-24)/8));}
   if(visit.inside&&visit.variant==3){
    auto stations=dx::metroStations(world.limit,world.plan.n);
    std::string text=metro.riding?("En trayecto a "+std::string(stations[metro.destination].name)+" | "+std::to_string(int(metro.progress()*100))+" % | "+std::to_string(int(std::ceil(metro.duration-metro.elapsed)))+" s"):(std::string(stations[metro.current].name)+" > "+stations[metro.destination].name+" | J: destino | E en andén: viajar");

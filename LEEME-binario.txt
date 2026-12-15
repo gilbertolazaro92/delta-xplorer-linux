@@ -1,4 +1,4 @@
-DELTA XPLORER LINUX — PROTOTIPO 0.59 — PLANTILLA PARA PRÓXIMO HITO
+DELTA XPLORER LINUX — PROTOTIPO 0.60 — PLANTILLA PARA PRÓXIMO HITO
 
 La arquitectura y los símbolos mínimos observados figuran al principio.
 Extrae la carpeta completa y ejecuta ./iniciar.sh desde terminal.
@@ -18,9 +18,10 @@ EJEMPLOS
  ./iniciar.sh --clima lluvia --clima-auto
  ./iniciar.sh --sin-audio
  ./iniciar.sh --sin-ajustes --resolucion 640x480 --volumen 15
+ ./iniciar.sh --sensibilidad-raton 0.20
 
 CONTROLES
-WASD mover | Ratón mirar al iniciar | Flechas mirar | M liberar/capturar | Shift correr | Espacio salto interior
+WASD mover | Ratón mirar al iniciar | Flechas mirar | M liberar/capturar | [ ] sensibilidad | Shift correr | Espacio salto interior
 E entrar/salir o embarcar | J destino metro | H ayuda | P pausa
 Tab minimapa | O plano urbano exterior | G estación | K acceso cercano
 U recalcular ruta | Retroceso quitar destino

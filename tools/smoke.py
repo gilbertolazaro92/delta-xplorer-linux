@@ -18,7 +18,7 @@ cases=[('clima '+mode,['--clima',mode,'--fotogramas','15','--diagnostico'],{}) f
 cases += [('sala amueblada',['--sala','5','--fotogramas','30','--diagnostico'],{}),('integración',['--prueba-integracion','--diagnostico'],{})]
 if a.full:
  cases += [('salto sonoro',['--prueba-salto-sonoro','--sin-ajustes','--volumen','35','--diagnostico'],{}),('truenos',['--prueba-truenos','--sin-ajustes','--volumen','35','--diagnostico'],{}),('cielo nocturno',['--noche','--sin-ajustes','--calidad','baja','--clima','despejado','--fotogramas','15','--diagnostico'],{}),('cielo en niebla',['--noche','--sin-ajustes','--clima','niebla','--fotogramas','15','--diagnostico'],{}),('plano ampliado',['--prueba-plano','--diagnostico'],{}),('viaje metro',['--prueba-metro','--diagnostico'],{}),('interfaz',['--prueba-interfaz'],{}),('altillo',['--prueba-alturas'],{}),('subsuelo',['--prueba-subsuelo'],{}),('audio no disponible',['--fotogramas','15','--diagnostico'],{'SDL_AUDIODRIVER':'arena_no_driver'}),('audio desactivado',['--sin-audio','--fotogramas','15','--diagnostico'],{'SDL_AUDIODRIVER':'arena_no_driver'})]
-if a.mouse_only:cases=[('ratón relativo',['--prueba-raton','--sin-ajustes','--sin-audio'],{})]
+if a.mouse_only:cases=[('ratón relativo',['--prueba-raton','--sin-ajustes','--sin-audio','--sensibilidad-raton','0.2'],{})]
 for name,args,extra in cases:
  with tempfile.TemporaryDirectory(prefix='dx-smoke-') as data:
   env=dict(os.environ,XDG_DATA_HOME=data,SDL_AUDIODRIVER='dummy',MESA_GL_VERSION_OVERRIDE='1.4',LIBGL_ALWAYS_SOFTWARE='1');env.update(extra)
