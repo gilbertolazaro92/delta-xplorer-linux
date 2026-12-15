@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.67, ronda 67 — fuentes
+# Delta Xplorer Linux — prototipo 0.68, ronda 68 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 68: foco de ratón y teclado independiente
+
+El realce por puntero y el foco del recorrido ↑/↓ ahora tienen estados separados. La actividad de ratón prioriza visualmente el hover; movimiento sintético o salir de un botón no borra el foco de teclado. Click selecciona su acción; Espacio activa el foco, o el hover si aún no se ha navegado. La prueba integrada mezcla pausa/reanudación con los cambios de modo SDL y verifica la navegación/activación por Espacio sin modificar las reglas de Enter/Esc.
 
 ## Ronda 67: navegación de pausa con teclado
 

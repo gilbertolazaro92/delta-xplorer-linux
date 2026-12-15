@@ -1,6 +1,8 @@
-# Estado — ronda 67, prototipo 0.67 (fuentes; release 0.52 disponible)
+# Estado — ronda 68, prototipo 0.68 (fuentes; release 0.52 disponible)
 
 ## Implementación
+
+Ronda 68: `pauseHover` (puntero) y `pauseFocus` (↑/↓) están separados; hover válido gana el realce visual, salir de los botones vuelve a mostrar foco de teclado. Click actualiza hover y limpia el foco; Space activa foco y si falta recurre a hover/Continuar. Evita que motion sintético de SDL borre selección de teclado.
 
 Ronda 67: pausa acepta ↑/↓ para navegar en orden circular por nueve acciones, con realce, y Espacio activa la seleccionada mediante el mismo camino SDL de click; si aún no hay selección, Espacio equivale a Continuar. Enter/Esc conservan el reanudar inmediato; salto con Espacio solo en interior activo. Smoke integrado navega y ejecuta Guardar; pruebas puras recorren ambos sentidos y wrap.
 
