@@ -1,7 +1,8 @@
-# Estado — ronda 76, prototipo 0.76 (fuentes; publicación pendiente de builds)
+# Estado — ronda 77, prototipo 0.77 (fuentes; publicación pendiente de builds)
 
 ## Implementación
 
+Ronda 77: el HUD elevado añade VY (m/s, dos decimales) para observar impulso/caída; prueba `elevated_hud` actualizada. CI/release pendientes.
 Ronda 76: HUD de `--vista-elevada` muestra coordenadas X/Y/Z, apoyo o fase vertical y atajo de salto; suite `elevated_hud` comprueba redondeo/estados/NaN. CI y release pendientes.
 Ronda 75: smoke de SDL/OpenGL inyecta una caída bajo -8m y comprueba retorno apoyado/mensaje de recuperación; añadido al workflow CI. Validación CI y release pendientes.
 Ronda 74: el detector de transición de caída a apoyo envía el evento de aterrizaje al motor de audio también en la previsualización elevada. Se conserva exclusión en pausa/metro y no se cambia el modo normal. CI y release aún pendientes.

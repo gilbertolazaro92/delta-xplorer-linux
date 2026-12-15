@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.76, ronda 76 — fuentes
+# Delta Xplorer Linux — prototipo 0.77, ronda 77 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 77: velocidad vertical en la lectura elevada
+
+La lectura elevada añade VY en m/s con dos decimales, junto a X/Y/Z y el estado APOYO/SUBIENDO/CAYENDO. Así se puede observar el impulso y el frenado al aterrizar durante la prueba del prototipo. La suite `elevated_hud` valida precisión, estados y entradas no finitas. No se guarda ni modifica la velocidad física.
 
 ## Ronda 76: lectura de posición en previsualización elevada
 
