@@ -21,4 +21,13 @@ jobs:
       - name: Run logic tests
         run: python3 tools/check.py
       - name: Test relative mouse view through SDL/OpenGL
-        run: python3 tools/smoke.py --mouse-only
+        run: |
+          set +e
+          python3 tools/smoke.py --mouse-only > /tmp/dx-mouse-smoke.log 2>&1
+          result=$?
+          cat /tmp/dx-mouse-smoke.log
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 12 /tmp/dx-mouse-smoke.log | tr '\n' ' ' | cut -c1-1800)
+            echo "::error title=mouse-smoke::$details"
+            exit "$result"
+          fi
