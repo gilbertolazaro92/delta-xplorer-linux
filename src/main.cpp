@@ -475,7 +475,7 @@ int main(int argc,char** argv){
    auto weatherWeights=climate.weights();
    for(int mode=1;mode<5;mode++){auto layer=dx::atmosphere(dx::Weather(mode),quality);layer.particles=int(layer.particles*weatherWeights[mode]);precipitation(dx::Weather(mode),layer,climate.time,x,1.65f+body.y,z);}
    if(map||cityMap.open)minimap(x,z,yaw,w,h,cityMap.open);}
-  if(elevatedPreviewTest&&count==0){glFinish();std::vector<GLfloat> depthPixels(size_t(w)*size_t(h));glReadPixels(0,0,w,h,GL_DEPTH_COMPONENT,GL_FLOAT,depthPixels.data());for(GLfloat depth:depthPixels)if(depth<.9999f)elevatedDepthPixels++;const GLenum error=glGetError();if(previewPlan.drawCalls()==0||previewPlan.visibleSectors==0||elevatedDepthPixels<100||error!=GL_NO_ERROR){std::cerr<<"Fallo en vista elevada: drawCalls="<<previewPlan.drawCalls()<<" sectores="<<previewPlan.visibleSectors<<" pixeles="<<elevatedDepthPixels<<" GL="<<error<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 13;}}
+  if(elevatedPreviewTest&&count==0){glFinish();std::vector<GLfloat> depthPixels(size_t(w)*size_t(h));glReadPixels(0,0,w,h,GL_DEPTH_COMPONENT,GL_FLOAT,depthPixels.data());for(GLfloat depth:depthPixels)if(depth<.9999f)elevatedDepthPixels++;const GLenum error=glGetError();if(previewPlan.drawCalls()==0||previewPlan.visibleSectors==0||elevatedDepthPixels<100||(hour<6.f&&previewPlan.lights.empty())||error!=GL_NO_ERROR){std::cerr<<"Fallo en vista elevada: drawCalls="<<previewPlan.drawCalls()<<" sectores="<<previewPlan.visibleSectors<<" pixeles="<<elevatedDepthPixels<<" GL="<<error<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 13;}}
   glDisable(GL_LIGHTING);glDisable(GL_COLOR_MATERIAL);
   fpsCount++;fpsTime+=dt;
   if(fpsTime>=1){fps=fpsCount/fpsTime;fpsTime=0;fpsCount=0;}
@@ -566,7 +566,7 @@ int main(int argc,char** argv){
  if(metroTest)std::cout<<"Viaje metro: embarque/pausa/F5 bloqueado/F9/llegada/partida/salida comprobados\n";
  if(mouseTest)std::cout<<"Ratón integración: giro, límites y liberar/recapturar comprobados\n";
  if(pauseMenuTest)std::cout<<"Menú pausa: hover/click SDL, navegación arriba/abajo y activar con Espacio comprobados\n";
- if(elevatedPreviewTest)std::cout<<"Vista elevada GL: "<<previewPlan.drawCalls()<<" lotes compactados, "<<previewPlan.visibleSectors<<" sectores visibles, "<<elevatedDepthPixels<<" depth-pixels, agua separada y buffers client-side\n";
+ if(elevatedPreviewTest)std::cout<<"Vista elevada GL: "<<previewPlan.drawCalls()<<" lotes compactados, "<<previewPlan.visibleSectors<<" sectores visibles, "<<previewPlan.lights.size()<<" rangos luz, "<<elevatedDepthPixels<<" depth-pixels, buffers separados\n";
  if(integrationTest)std::cout<<"Integración: clima/pausa/partida/sala5/retorno comprobados | Audio: "<<(audioChecked?"callback y pasos comprobados":"prueba omitida (sin dispositivo)")<<'\n';
  if(useSettings&&settingsWritable&&(!settingsFound||!dx::sameSettings(currentSettings(),storedSettings))){try{storeSettings();if(diagnostic)std::cout<<"Ajustes guardados: "<<settingsPath<<'\n';}catch(const std::exception&e){std::cerr<<"No se guardaron ajustes: "<<e.what()<<'\n';}}
  hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 0;

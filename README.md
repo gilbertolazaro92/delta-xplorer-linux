@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.70, ronda 70 — fuentes
+# Delta Xplorer Linux — prototipo 0.71, ronda 71 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 71: validación de luces nocturnas elevadas
+
+El smoke elevado ahora corre la escena de día y con `--noche`; comprueba que los dos modos rastericen geometría, y en el nocturno exige rangos de luces visibles separados en `ElevatedFramePlan`. Esto cubre integración del pase de luces, no equilibrio visual, brillo ni consumo/GPU reales.
 
 ## Ronda 70: evidencia de fragmentos de escena elevada
 

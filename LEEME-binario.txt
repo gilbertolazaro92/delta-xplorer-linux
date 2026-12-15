@@ -1,4 +1,4 @@
-DELTA XPLORER LINUX — FUENTES 0.70 — SIN BINARIO NUEVO
+DELTA XPLORER LINUX — FUENTES 0.71 — SIN BINARIO NUEVO
 
 El último binario publicado es v0.52 (i686 y x86-64); no incluye las funciones
 posteriores descritas en README.md. Las fuentes 0.69 añaden una previsualización

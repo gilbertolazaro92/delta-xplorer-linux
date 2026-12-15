@@ -1,6 +1,8 @@
-# Estado — ronda 70, prototipo 0.70 (fuentes; release 0.52 disponible)
+# Estado — ronda 71, prototipo 0.71 (fuentes; release 0.52 disponible)
 
 ## Implementación
+
+Ronda 71: smoke GL de escena elevada ejecuta día y noche; exige rangos de luces visibles en la escena nocturna, además de profundidad escrita. Se verifica presencia de pase, no la percepción/brillo físico.
 
 Ronda 70: prueba de render elevada lee depth-buffer y exige ≥100 píxeles con profundidad escrita, más lotes/sectores y GL_NO_ERROR; confirma rasterización Mesa, no solo draw-call aceptado. No mide color ni calidad visual humana.
 

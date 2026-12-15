@@ -22,7 +22,7 @@ if a.full:
  cases += [('salto sonoro',['--prueba-salto-sonoro','--sin-ajustes','--volumen','35','--diagnostico'],{}),('truenos',['--prueba-truenos','--sin-ajustes','--volumen','35','--diagnostico'],{}),('cielo nocturno',['--noche','--sin-ajustes','--calidad','baja','--clima','despejado','--fotogramas','15','--diagnostico'],{}),('cielo en niebla',['--noche','--sin-ajustes','--clima','niebla','--fotogramas','15','--diagnostico'],{}),('plano ampliado',['--prueba-plano','--diagnostico'],{}),('viaje metro',['--prueba-metro','--diagnostico'],{}),('interfaz',['--prueba-interfaz'],{}),('altillo',['--prueba-alturas'],{}),('subsuelo',['--prueba-subsuelo'],{}),('audio no disponible',['--fotogramas','15','--diagnostico'],{'SDL_AUDIODRIVER':'arena_no_driver'}),('audio desactivado',['--sin-audio','--fotogramas','15','--diagnostico'],{'SDL_AUDIODRIVER':'arena_no_driver'})]
 if a.mouse_only:cases=[('ratón relativo',['--prueba-raton','--sin-audio','--sensibilidad-raton','0.2'],{})]
 if a.pause_only:cases=[('menú pausa',['--prueba-menu-pausa','--sin-ajustes'],{})]
-if a.elevated_only:cases=[('vista elevada',['--prueba-vista-elevada','--sin-ajustes','--sin-audio'],{})]
+if a.elevated_only:cases=[('vista elevada',['--prueba-vista-elevada','--sin-ajustes','--sin-audio'],{}),('vista elevada nocturna',['--prueba-vista-elevada','--sin-ajustes','--sin-audio','--noche'],{})]
 for name,args,extra in cases:
  with tempfile.TemporaryDirectory(prefix='dx-smoke-') as data:
   env=dict(os.environ,XDG_DATA_HOME=data,SDL_AUDIODRIVER='dummy',MESA_GL_VERSION_OVERRIDE='1.4',LIBGL_ALWAYS_SOFTWARE='1');env.update(extra)
@@ -30,8 +30,9 @@ for name,args,extra in cases:
   if result.returncode or 'Error OpenGL' in result.stdout:print(result.stdout);raise SystemExit('FALLO: '+name)
   if name=='menú pausa':assert 'Menú pausa: hover/click SDL, navegación arriba/abajo y activar con Espacio comprobados' in result.stdout,result.stdout
   if name=='vista elevada':
-   match=re.search(r'Vista elevada GL: (\d+) lotes compactados, (\d+) sectores visibles, (\d+) depth-pixels, agua separada y buffers client-side',result.stdout)
-   assert match and int(match[1])>0 and int(match[2])>0 and int(match[3])>=100,result.stdout
+   match=re.search(r'Vista elevada GL: (\d+) lotes compactados, (\d+) sectores visibles, (\d+) rangos luz, (\d+) depth-pixels, buffers separados',result.stdout)
+   assert match and int(match[1])>0 and int(match[2])>0 and int(match[4])>=100,result.stdout
+   if name.endswith('nocturna'):assert int(match[3])>0,result.stdout
   if name=='ratón relativo':
    marker='Ratón integración: giro, límites y liberar/recapturar comprobados'
    assert marker in result.stdout,result.stdout
