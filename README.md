@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.65, ronda 65 — fuentes
+# Delta Xplorer Linux — prototipo 0.66, ronda 66 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 66: realce de botones al pasar el puntero
+
+Cada zona del menú de pausa se ilumina al pasar el puntero, también a escala HiDPI; al salir de las zonas se limpia el realce. Es solo indicación visual, no selecciona/ejecuta nada hasta click. El smoke SDL mueve el puntero por guardar, cargar, sensibilidad, volumen, silencio y continuar, verifica la acción bajo el puntero y luego hace click. Se conserva captura de ratón relativa fuera de pausa.
 
 ## Ronda 65: silencio desde pausa
 

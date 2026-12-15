@@ -251,7 +251,7 @@ int main(int argc,char** argv){
  auto currentSettings=[&](){dx::Settings state;state.width=windowWidth;state.height=windowHeight;state.quality=quality;state.volume=int(audioVolume*100+.5f);state.map=map;state.muted=audioMuted;state.mouseSensitivity=mouseSensitivity;return state;};
  auto storeSettings=[&](){if(!useSettings)throw std::runtime_error("Ajustes desactivados por --sin-ajustes");auto state=currentSettings();dx::writeSettings(settingsPath,state);storedSettings=state;settingsFound=true;settingsWritable=true;};
  bool help=false,metrics=false;
- bool paused=false,mouse=true,fullscreen=false;dx::CityMapState cityMap;
+ bool paused=false,mouse=true,fullscreen=false;dx::PauseMenuAction pauseHover=dx::PauseMenuAction::None;dx::CityMapState cityMap;
  if(SDL_SetRelativeMouseMode(SDL_TRUE)!=0){mouse=false;message="Ratón no disponible: pulsa M para reintentar";std::cerr<<message<<" | "<<SDL_GetError()<<'\n';}
  bool running=true;float x=0,z=0,yaw=0,pitch=0;int count=0;if(routeTest){dx::entrance(world,0,x,z);}
  if(startInterior){visit.inside=true;visit.variant=startVariant;room=dx::Interior(startVariant);z=startVariant==3?6.f:2.8f;}if(heightsTest){x=-2.75f;z=2.5f;message="Prueba de escalera, altillo y partida en altura";}
@@ -293,7 +293,7 @@ int main(int argc,char** argv){
   if(heightsTest&&(count==61||count==65)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==61?SDLK_F5:SDLK_F9;SDL_PushEvent(&key);}
   if(subwayTest&&(count==100||count==105||count==215)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==100?SDLK_F5:count==105?SDLK_F9:SDLK_e;SDL_PushEvent(&key);}
   if(mouseTest&&count<5){if(count==1||count==2){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_m;SDL_PushEvent(&key);}if(count==0||count>=3){SDL_Event motion={};motion.type=SDL_MOUSEMOTION;if(count==0){motion.motion.xrel=100;motion.motion.yrel=-50;}else motion.motion.yrel=count==3?2000:-2000;SDL_PushEvent(&motion);}}
-  if(pauseMenuTest){if(count==0){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_p;SDL_PushEvent(&key);}else if(count>=1&&count<=6){int lw,lh,dw,dh;SDL_GetWindowSize(win,&lw,&lh);SDL_GL_GetDrawableSize(win,&dw,&dh);const dx::PauseMenuAction actions[]={dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::ToggleMute,dx::PauseMenuAction::Resume};auto point=dx::pauseMenuCenter(actions[count-1],dw,dh);SDL_Event click={};click.type=SDL_MOUSEBUTTONDOWN;click.button.button=SDL_BUTTON_LEFT;click.button.x=point.x*lw/dw;click.button.y=point.y*lh/dh;SDL_PushEvent(&click);}}
+  if(pauseMenuTest){if(count==0){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=SDLK_p;SDL_PushEvent(&key);}else if(count>=1&&count<=6){int lw,lh,dw,dh;SDL_GetWindowSize(win,&lw,&lh);SDL_GL_GetDrawableSize(win,&dw,&dh);const dx::PauseMenuAction actions[]={dx::PauseMenuAction::Save,dx::PauseMenuAction::Load,dx::PauseMenuAction::SensitivityUp,dx::PauseMenuAction::VolumeUp,dx::PauseMenuAction::ToggleMute,dx::PauseMenuAction::Resume};auto point=dx::pauseMenuCenter(actions[count-1],dw,dh);SDL_Event motion={};motion.type=SDL_MOUSEMOTION;motion.motion.x=point.x*lw/dw;motion.motion.y=point.y*lh/dh;SDL_PushEvent(&motion);SDL_Event click={};click.type=SDL_MOUSEBUTTONDOWN;click.button.button=SDL_BUTTON_LEFT;click.button.x=motion.motion.x;click.button.y=motion.motion.y;SDL_PushEvent(&click);}}
   SDL_Event e;while(SDL_PollEvent(&e)){
    if(e.type==SDL_QUIT)running=false;
    if(e.type==SDL_WINDOWEVENT&&e.window.event==SDL_WINDOWEVENT_FOCUS_LOST){cityMap.loseFocus(paused);SDL_SetRelativeMouseMode(SDL_FALSE);}
@@ -320,6 +320,7 @@ int main(int argc,char** argv){
     else if(action==dx::PauseMenuAction::ToggleMute){if(audioDevice){audioMuted=!audioMuted;message=audioMuted?"Audio silenciado":"Audio activado";}else message="Audio no disponible en esta sesión";}
     else if(action==dx::PauseMenuAction::Quit)running=false;
    }
+   if(e.type==SDL_MOUSEMOTION&&paused&&!cityMap.open){int logicalW,logicalH,drawableW,drawableH;SDL_GetWindowSize(win,&logicalW,&logicalH);SDL_GL_GetDrawableSize(win,&drawableW,&drawableH);pauseHover=dx::pauseMenuPick(e.motion.x,e.motion.y,logicalW,logicalH,drawableW,drawableH);}
    if(e.type==SDL_MOUSEMOTION&&mouse&&!paused)dx::applyMouseLook(yaw,pitch,e.motion.xrel,e.motion.yrel,mouseSensitivity);
    if(e.type==SDL_KEYDOWN&&!e.key.repeat){switch(e.key.keysym.sym){
     case SDLK_ESCAPE:if(paused&&!cityMap.open){paused=false;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}else running=false;break;
@@ -357,7 +358,7 @@ int main(int argc,char** argv){
     case SDLK_F10:try{storeSettings();message="Ajustes guardados";}catch(const std::exception&e){message=e.what();}break;
     case SDLK_F9:try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& e){message=e.what();}break;
     case SDLK_o:if(!cityMap.toggle(visit.inside,paused))message="El plano urbano se abre desde el exterior";else message=cityMap.open?"G: estación | K: acceso | L: parque | U: recalcular":"Plano cerrado";SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);break;
-    case SDLK_p:if(!cityMap.togglePause(paused))message="Cierra el plano con O antes de continuar";SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);break;
+    case SDLK_p:if(!paused)pauseHover=dx::PauseMenuAction::None;if(!cityMap.togglePause(paused))message="Cierra el plano con O antes de continuar";SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);break;
     case SDLK_m:mouse=!mouse;if(SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE)!=0){mouse=false;message="No se pudo capturar el ratón";std::cerr<<message<<'\n';}else message=paused?(mouse?"Ratón disponible al reanudar":"Ratón liberado"):(mouse?"Ratón capturado":"Ratón liberado");break;
     case SDLK_LEFTBRACKET:mouseSensitivity=std::max(.01f,mouseSensitivity-.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";break;
     case SDLK_RIGHTBRACKET:mouseSensitivity=std::min(1.f,mouseSensitivity+.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";break;
@@ -377,7 +378,7 @@ int main(int argc,char** argv){
    if(failed){std::cerr<<"Falló prueba de mirada con ratón en fotograma "<<count<<" | yaw="<<yaw<<" pitch="<<pitch<<" capturado="<<mouse<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 11;}
   }
   if(pauseMenuTest){
-   bool failed=(count==0&&!paused)||(count==1&&(!paused||!std::ifstream(savePath).good()))||(count==2&&(!paused||!std::ifstream(savePath).good()))||(count==3&&(!paused||std::abs(mouseSensitivity-.14f)>.001f))||(count==4&&(!paused||std::abs(audioVolume-.45f)>.001f))||(count==5&&(!paused||!audioMuted||!audioDevice))||(count==6&&(paused||!mouse));
+   bool failed=(count==0&&!paused)||(count==1&&(!paused||!std::ifstream(savePath).good()))||(count==2&&(!paused||!std::ifstream(savePath).good()))||(count==3&&(!paused||std::abs(mouseSensitivity-.14f)>.001f))||(count==4&&(!paused||std::abs(audioVolume-.45f)>.001f))||(count==5&&(!paused||!audioMuted||!audioDevice||pauseHover!=dx::PauseMenuAction::ToggleMute))||(count==6&&(paused||!mouse||pauseHover!=dx::PauseMenuAction::Resume))||(count==1&&pauseHover!=dx::PauseMenuAction::Save)||(count==2&&pauseHover!=dx::PauseMenuAction::Load)||(count==3&&pauseHover!=dx::PauseMenuAction::SensitivityUp)||(count==4&&pauseHover!=dx::PauseMenuAction::VolumeUp);
    if(failed){std::cerr<<"Falló menú de pausa en fotograma "<<count<<" | pausa="<<paused<<" raton="<<mouse<<" sensibilidad="<<mouseSensitivity<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 12;}
   }
   if(mapTest){
@@ -468,15 +469,15 @@ int main(int argc,char** argv){
    float cx=w/2.f,cy=h/2.f,left=cx-210,top=cy-175;hud.panel(left,top,420,350);hud.text(cx-24,cy-164,"PAUSA");
    const auto resume=dx::pauseMenuRect(dx::PauseMenuAction::Resume,w,h),down=dx::pauseMenuRect(dx::PauseMenuAction::SensitivityDown,w,h),up=dx::pauseMenuRect(dx::PauseMenuAction::SensitivityUp,w,h),quit=dx::pauseMenuRect(dx::PauseMenuAction::Quit,w,h);
    const auto save=dx::pauseMenuRect(dx::PauseMenuAction::Save,w,h),load=dx::pauseMenuRect(dx::PauseMenuAction::Load,w,h),volumeDown=dx::pauseMenuRect(dx::PauseMenuAction::VolumeDown,w,h),volumeUp=dx::pauseMenuRect(dx::PauseMenuAction::VolumeUp,w,h),mute=dx::pauseMenuRect(dx::PauseMenuAction::ToggleMute,w,h);
-   hud.button(float(resume.x),float(resume.y),float(resume.w),float(resume.h));hud.text(cx-36,cy-118,"CONTINUAR");
-   hud.button(float(save.x),float(save.y),float(save.w),float(save.h));hud.text(cx-44,cy-80,"GUARDAR PARTIDA");
-   hud.button(float(load.x),float(load.y),float(load.w),float(load.h));hud.text(cx-40,cy-42,"CARGAR PARTIDA");
-   hud.button(float(down.x),float(down.y),float(down.w),float(down.h));hud.text(float(down.x+11),float(down.y),"-");std::ostringstream sensitivityLabel;sensitivityLabel<<std::fixed<<std::setprecision(2)<<mouseSensitivity;hud.text(cx-96,cy,"RATON "+sensitivityLabel.str());
-   hud.button(float(up.x),float(up.y),float(up.w),float(up.h));hud.text(float(up.x+11),float(up.y),"+");
-   hud.button(float(volumeDown.x),float(volumeDown.y),float(volumeDown.w),float(volumeDown.h));hud.text(float(volumeDown.x+11),float(volumeDown.y+10),"-");hud.text(cx-96,cy+43,"VOLUMEN "+std::to_string(int(audioVolume*100+.5f))+"%");
-   hud.button(float(volumeUp.x),float(volumeUp.y),float(volumeUp.w),float(volumeUp.h));hud.text(float(volumeUp.x+11),float(volumeUp.y+10),"+");
-   hud.button(float(mute.x),float(mute.y),float(mute.w),float(mute.h),audioDevice&&!audioMuted);hud.text(cx-72,cy+84,audioDevice?(audioMuted?"ACTIVAR AUDIO":"SILENCIAR AUDIO"):"AUDIO NO DISPONIBLE");
-   hud.button(float(quit.x),float(quit.y),float(quit.w),float(quit.h));hud.text(cx-16,cy+122,"SALIR");hud.text(cx-174,cy+153,"P/Enter/Esc: continuar | [ ] sensibilidad");
+   hud.button(float(resume.x),float(resume.y),float(resume.w),float(resume.h),pauseHover==dx::PauseMenuAction::Resume);hud.text(cx-36,cy-118,"CONTINUAR");
+   hud.button(float(save.x),float(save.y),float(save.w),float(save.h),pauseHover==dx::PauseMenuAction::Save);hud.text(cx-44,cy-80,"GUARDAR PARTIDA");
+   hud.button(float(load.x),float(load.y),float(load.w),float(load.h),pauseHover==dx::PauseMenuAction::Load);hud.text(cx-40,cy-42,"CARGAR PARTIDA");
+   hud.button(float(down.x),float(down.y),float(down.w),float(down.h),pauseHover==dx::PauseMenuAction::SensitivityDown);hud.text(float(down.x+11),float(down.y),"-");std::ostringstream sensitivityLabel;sensitivityLabel<<std::fixed<<std::setprecision(2)<<mouseSensitivity;hud.text(cx-96,cy,"RATON "+sensitivityLabel.str());
+   hud.button(float(up.x),float(up.y),float(up.w),float(up.h),pauseHover==dx::PauseMenuAction::SensitivityUp);hud.text(float(up.x+11),float(up.y),"+");
+   hud.button(float(volumeDown.x),float(volumeDown.y),float(volumeDown.w),float(volumeDown.h),pauseHover==dx::PauseMenuAction::VolumeDown);hud.text(float(volumeDown.x+11),float(volumeDown.y+10),"-");hud.text(cx-96,cy+43,"VOLUMEN "+std::to_string(int(audioVolume*100+.5f))+"%");
+   hud.button(float(volumeUp.x),float(volumeUp.y),float(volumeUp.w),float(volumeUp.h),pauseHover==dx::PauseMenuAction::VolumeUp);hud.text(float(volumeUp.x+11),float(volumeUp.y+10),"+");
+   hud.button(float(mute.x),float(mute.y),float(mute.w),float(mute.h),pauseHover==dx::PauseMenuAction::ToggleMute||(audioDevice&&!audioMuted));hud.text(cx-72,cy+84,audioDevice?(audioMuted?"ACTIVAR AUDIO":"SILENCIAR AUDIO"):"AUDIO NO DISPONIBLE");
+   hud.button(float(quit.x),float(quit.y),float(quit.w),float(quit.h),pauseHover==dx::PauseMenuAction::Quit);hud.text(cx-16,cy+122,"SALIR");hud.text(cx-174,cy+153,"P/Enter/Esc: continuar | [ ] sensibilidad");
   }
   if(help&&!cityMap.open){hud.panel(4,90,float(w-8),292);const char* lines[]={"AYUDA - H para cerrar","WASD: mover | Ratón: mirar | M captura | [ ] sensibilidad","E: acceso azul/violeta | Shift: correr","P: pausa | Tab: minimapa | O: plano | R: reiniciar ciudad","F1: calidad baja | F2: calidad media","F3: métricas | F4: guardar diagnóstico","F5: partida | F9: cargar | F10: ajustes", "F6: resolución de ventana","T: hora | C: reloj | V: clima | B: automático","N: silencio | F7/F8: volumen", "Metro: J destino | E en andén para viajar", "G: estación | K: acceso | L: parque cercano", "U: recalcular ruta | Borrar: quitar destino", "Espacio: saltar (solo interiores)","F11: pantalla completa | Esc: salir"};for(size_t i=0;i<sizeof(lines)/sizeof(lines[0]);i++)hud.text(12,float(96+i*18),lines[i],std::max(1,(w-24)/8));}
   if(visit.inside&&visit.variant==3){

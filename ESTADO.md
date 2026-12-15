@@ -1,6 +1,8 @@
-# Estado — ronda 65, prototipo 0.65 (fuentes; release 0.52 disponible)
+# Estado — ronda 66, prototipo 0.66 (fuentes; release 0.52 disponible)
 
 ## Implementación
+
+Ronda 66: el movimiento SDL sobre pausa transforma lógicas→drawable con `pauseMenuPick`, ilumina la acción bajo el puntero, limpia al salir; click sigue siendo única activación. Smoke valida hover/click para las seis acciones que ejecuta y recaptura tras reanudar.
 
 Ronda 65: el menú permite silenciar/activar en el mismo estado `audioMuted` compartido con N y ajustes.cfg; visualiza estado activo/no disponible, solo si SDL abrió dispositivo para acción real. No duplica volumen ni preferencias. Smoke dummy verifica mute y persistencia de sesión. Panel 420×350; nueve acciones.
 
