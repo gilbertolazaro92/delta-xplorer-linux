@@ -8,6 +8,8 @@ static bool silent(const std::vector<int16_t>&v){for(auto s:v)if(s)return false;
 static void limits(const std::vector<int16_t>&v){for(auto s:v)assert(std::abs(int(s))<=26214);}
 int main(){
  dx::World w;w.generate("Habana");int parks=0;
+ assert(dx::landingAudioActive(false,true,false,false));assert(dx::landingAudioActive(false,false,true,false));
+ assert(!dx::landingAudioActive(true,false,true,false)&&!dx::landingAudioActive(false,false,false,false)&&!dx::landingAudioActive(false,true,true,true));
  for(const auto&b:w.plan.blocks){
   assert(dx::groundMaterial(w,float(b.x-24),float(b.z),false,0)==dx::FootMaterial::Asphalt);
   assert(dx::groundMaterial(w,float(b.x-20),float(b.z),false,0)==dx::FootMaterial::Paving);

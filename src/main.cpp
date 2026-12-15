@@ -437,7 +437,7 @@ int main(int argc,char** argv){
   }
   if(elevatedPreviewTest&&count==1&&(!body.grounded||z>-.05f||previewPhysics->blocked(x,z,body.y))){std::cerr<<"Fallo en paso físico elevado: "<<x<<", "<<body.y<<", "<<z<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 14;}
   if(elevatedPreviewTest&&count==2&&(body.grounded||body.vy<=0||body.y<=0)){std::cerr<<"Falló salto exterior elevado: y="<<body.y<<" vy="<<body.vy<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 15;}
-  landing.update(movementStartBody,body,dt,!paused&&visit.inside&&!metro.riding);
+  landing.update(movementStartBody,body,dt,dx::landingAudioActive(paused,visit.inside,elevatedPreview,metro.riding));
   if(metro.update(dt,paused)){
    ++audioArrival;
    const auto station=dx::metroStations(world.limit,world.plan.n)[metro.current];

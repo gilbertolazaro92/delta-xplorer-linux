@@ -16,6 +16,9 @@ inline FootMaterial groundMaterial(const World&w,float x,float z,bool inside,int
  if(index<w.plan.blocks.size()){const auto&b=w.plan.blocks[index];if(b.zone=="parque"&&std::abs(x-b.x)<=18&&std::abs(z-b.z)<=18)return parkPaved(b,x,z)?FootMaterial::Paving:FootMaterial::Grass;}
  return FootMaterial::Paving;
 }
+inline bool landingAudioActive(bool paused,bool inside,bool elevatedPreview,bool metroRiding){
+ return !paused&&(inside||elevatedPreview)&&!metroRiding;
+}
 struct LandingState {
  uint32_t serial=0;float strength=0;
  void reset(){++serial;strength=0;}
