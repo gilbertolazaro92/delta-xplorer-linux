@@ -258,6 +258,17 @@ int main(int argc,char** argv){
  metro.reset(visit.inside&&visit.variant==3?dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n):-1);
  auto applySave=[&](const dx::Save& saved){cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(saved.seed);seed=saved.seed;x=saved.x;z=saved.z;yaw=saved.yaw;pitch=saved.pitch;quality=saved.quality;map=saved.map;hour=saved.hour;clock=saved.clock;climate=saved.weather;thunder.reset();landing.reset();weatherKey=dx::hash32(seed);visit=saved.visit;metro.reset(visit.inside&&visit.variant==3?dx::metroStationAt(visit.outsideX,visit.outsideZ,world.limit,world.plan.n):-1);room=dx::Interior(visit.variant);body=dx::Player();body.y=saved.y;body.vy=saved.vy;body.grounded=std::abs(body.y-room.physics.support(x,z,body.y))<.001f&&std::abs(body.vy)<.001f;};
  auto saveNow=[&](){if(metro.riding)throw std::runtime_error("Espera a llegar para guardar la partida");dx::Save state;state.seed=seed;state.x=x;state.z=z;state.yaw=yaw;state.pitch=pitch;state.quality=quality;state.map=map;state.visit=visit;state.y=body.y;state.vy=body.vy;state.hour=hour;state.clock=clock;state.weather=climate;dx::writeSave(savePath,state);};
+ auto activatePauseMenu=[&](dx::PauseMenuAction action){
+  if(action==dx::PauseMenuAction::Save){try{saveNow();message="Partida guardada";}catch(const std::exception& ex){message=ex.what();}}
+  else if(action==dx::PauseMenuAction::Load){try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& ex){message=ex.what();}}
+  else if(action==dx::PauseMenuAction::Resume){paused=false;pauseHover=dx::PauseMenuAction::None;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}
+  else if(action==dx::PauseMenuAction::SensitivityDown){mouseSensitivity=std::max(.01f,mouseSensitivity-.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";}
+  else if(action==dx::PauseMenuAction::SensitivityUp){mouseSensitivity=std::min(1.f,mouseSensitivity+.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";}
+  else if(action==dx::PauseMenuAction::VolumeDown){audioVolume=std::max(0.f,audioVolume-.1f);if(audioDevice)sound.control.volume=audioVolume;message="Volumen: "+std::to_string(int(audioVolume*100+.5f))+" %";}
+  else if(action==dx::PauseMenuAction::VolumeUp){audioVolume=std::min(1.f,audioVolume+.1f);if(audioDevice)sound.control.volume=audioVolume;message="Volumen: "+std::to_string(int(audioVolume*100+.5f))+" %";}
+  else if(action==dx::PauseMenuAction::ToggleMute){if(audioDevice){audioMuted=!audioMuted;message=audioMuted?"Audio silenciado":"Audio activado";}else message="Audio no disponible en esta sesión";}
+  else if(action==dx::PauseMenuAction::Quit)running=false;
+ };
  if(loadAtStart){try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& e){message=e.what();}}
  dx::WeatherState integrationWeather;double pausedWeatherTime=0,pausedMetroTime=0,savedMetroWeatherTime=0;
  if(integrationTest){for(size_t i=0;i<world.buildings.size();i++)if(world.form(world.buildings[i])==3){dx::entrance(world,i,x,z);const auto&b=world.buildings[i];float ox=x-(b.x+b.w/2),oz=z-(b.z+b.d/2),length=std::sqrt(ox*ox+oz*oz);ox/=length;oz/=length;for(int step=0;step<64;step++){float nx=x+ox*.25f,nz=z+oz*.25f;if(world.blocked(nx,nz))break;x=nx;z=nz;}yaw=std::atan2(b.x+b.w/2-x,-(b.z+b.d/2-z))*57.2957795f;pitch=-15;break;}}
@@ -310,15 +321,7 @@ int main(int argc,char** argv){
    if(e.type==SDL_MOUSEBUTTONDOWN&&e.button.button==SDL_BUTTON_LEFT&&paused&&!cityMap.open){
     int logicalW,logicalH,drawableW,drawableH;SDL_GetWindowSize(win,&logicalW,&logicalH);SDL_GL_GetDrawableSize(win,&drawableW,&drawableH);
     auto action=dx::pauseMenuPick(e.button.x,e.button.y,logicalW,logicalH,drawableW,drawableH);
-    if(action==dx::PauseMenuAction::Save){try{saveNow();message="Partida guardada";}catch(const std::exception& ex){message=ex.what();}}
-    else if(action==dx::PauseMenuAction::Load){try{applySave(dx::readSave(savePath));message="Partida cargada";}catch(const std::exception& ex){message=ex.what();}}
-    else if(action==dx::PauseMenuAction::Resume){paused=false;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}
-    else if(action==dx::PauseMenuAction::SensitivityDown){mouseSensitivity=std::max(.01f,mouseSensitivity-.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";}
-    else if(action==dx::PauseMenuAction::SensitivityUp){mouseSensitivity=std::min(1.f,mouseSensitivity+.02f);message="Sensibilidad ratón: "+std::to_string(mouseSensitivity)+" grados/píxel";}
-    else if(action==dx::PauseMenuAction::VolumeDown){audioVolume=std::max(0.f,audioVolume-.1f);if(audioDevice)sound.control.volume=audioVolume;message="Volumen: "+std::to_string(int(audioVolume*100+.5f))+" %";}
-    else if(action==dx::PauseMenuAction::VolumeUp){audioVolume=std::min(1.f,audioVolume+.1f);if(audioDevice)sound.control.volume=audioVolume;message="Volumen: "+std::to_string(int(audioVolume*100+.5f))+" %";}
-    else if(action==dx::PauseMenuAction::ToggleMute){if(audioDevice){audioMuted=!audioMuted;message=audioMuted?"Audio silenciado":"Audio activado";}else message="Audio no disponible en esta sesión";}
-    else if(action==dx::PauseMenuAction::Quit)running=false;
+    activatePauseMenu(action);
    }
    if(e.type==SDL_MOUSEMOTION&&paused&&!cityMap.open){int logicalW,logicalH,drawableW,drawableH;SDL_GetWindowSize(win,&logicalW,&logicalH);SDL_GL_GetDrawableSize(win,&drawableW,&drawableH);pauseHover=dx::pauseMenuPick(e.motion.x,e.motion.y,logicalW,logicalH,drawableW,drawableH);}
    if(e.type==SDL_MOUSEMOTION&&mouse&&!paused)dx::applyMouseLook(yaw,pitch,e.motion.xrel,e.motion.yrel,mouseSensitivity);
@@ -327,7 +330,7 @@ int main(int argc,char** argv){
     case SDLK_RETURN:if(paused&&!cityMap.open){paused=false;pauseHover=dx::PauseMenuAction::None;SDL_SetRelativeMouseMode(mouse?SDL_TRUE:SDL_FALSE);message="Juego reanudado";}break;
     case SDLK_UP:if(paused&&!cityMap.open)pauseHover=dx::pauseMenuNextAction(pauseHover,-1);break;
     case SDLK_DOWN:if(paused&&!cityMap.open)pauseHover=dx::pauseMenuNextAction(pauseHover,1);break;
-    case SDLK_SPACE:if(paused&&!cityMap.open){if(pauseHover==dx::PauseMenuAction::None)pauseHover=dx::PauseMenuAction::Resume;int lw,lh,dw,dh;SDL_GetWindowSize(win,&lw,&lh);SDL_GL_GetDrawableSize(win,&dw,&dh);auto point=dx::pauseMenuCenter(pauseHover,dw,dh);SDL_Event click={};click.type=SDL_MOUSEBUTTONDOWN;click.button.button=SDL_BUTTON_LEFT;click.button.x=point.x*lw/dw;click.button.y=point.y*lh/dh;SDL_PushEvent(&click);}else if(!paused&&!metro.riding&&visit.inside)room.physics.jump(body);break;
+    case SDLK_SPACE:if(paused&&!cityMap.open){if(pauseHover==dx::PauseMenuAction::None)pauseHover=dx::PauseMenuAction::Resume;activatePauseMenu(pauseHover);}else if(!paused&&!metro.riding&&visit.inside)room.physics.jump(body);break;
     case SDLK_r:landing.reset();thunder.reset();cityMap.close(paused);SDL_SetRelativeMouseMode(mouse&&!paused?SDL_TRUE:SDL_FALSE);scene(seed);metro.reset(0);visit=dx::Visit();body=dx::Player();x=z=yaw=pitch=0;break;
     case SDLK_u:if(cityMap.canSelect(visit.inside,paused)&&navigation.active){pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=pedestrianRoute.found?"Ruta recalculada":"No se encontró ruta peatonal";}break;
     case SDLK_g:if(cityMap.canSelect(visit.inside,paused)){navigation.nextStation(world);pedestrianRoute.plan(world,{x,z},{navigation.x,navigation.z});message=navigation.label+(pedestrianRoute.found?" | Ruta peatonal calculada":" | Sin ruta: U para reintentar");}break;
