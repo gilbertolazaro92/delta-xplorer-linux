@@ -347,7 +347,7 @@ int main(int argc,char** argv){
    }}
   }
   if(mouseTest){
-   bool failed=!mouse;
+   bool failed=count==0&&!mouse;
    if(count==0)failed=failed||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
    if(count==1)failed=failed||mouse||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
    if(count==2)failed=failed||!mouse||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
