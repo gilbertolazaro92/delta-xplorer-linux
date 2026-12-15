@@ -38,11 +38,15 @@ jobs:
         env:
           PKG_CONFIG_LIBDIR: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
         run: python3 tools/package.py --binary --arch i686
+      - name: Stage binary package
+        run: |
+          mkdir -p release-assets
+          cp ../DeltaXplorer-Linux-*-"${{ matrix.arch }}".tar.gz release-assets/
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
         with:
           name: DeltaXplorer-Linux-${{ matrix.arch }}
-          path: ../DeltaXplorer-Linux-*-*.tar.gz
+          path: release-assets/*.tar.gz
           if-no-files-found: error
           retention-days: 7
 
