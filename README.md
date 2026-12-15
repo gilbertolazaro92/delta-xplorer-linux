@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.61, ronda 61 — fuentes
+# Delta Xplorer Linux — prototipo 0.62, ronda 62 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 62: menú de pausa con ratón
+
+El overlay de pausa ahora ofrece botones Continuar, sensibilidad −/+, y Salir; P/Enter/Esc reanudan y [ / ] siguen ajustando. Perder captura al pausar deja el cursor disponible. `pause_menu.hpp` convierte posiciones lógicas a drawable y gestiona HiDPI/redimensionado sin macros gráficas; 74 casos cubren zonas de click y entradas inválidas a 1x/1,25x/1,5x/2x. CI ejecuta un smoke que pausa con P, sube sensibilidad con click y reanuda con otro click. Sigue sin pantalla inicial ni menú de juego completo.
 
 ## Ronda 61: sensibilidad persistente en ajustes
 
@@ -890,7 +894,7 @@ Se entregan fuentes/recursos y, en los hitos solicitados, paquetes binarios Debi
 | N / F7 / F8 | Silencio / bajar volumen / subir volumen |
 | Esc | Salir |
 
-La pausa no es aún un menú con ratón. El HUD recorta líneas al ancho disponible; no escala tipografía automáticamente. Ayuda y avisos en español, sin selector de idioma.
+La pausa ya tiene un menú compacto clicable; aún no hay pantalla inicial ni menús completos de opciones. El HUD recorta líneas al ancho disponible; no escala tipografía automáticamente. Ayuda y avisos en español, sin selector de idioma.
 
 ## Archivos de usuario
 

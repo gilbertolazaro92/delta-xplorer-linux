@@ -31,3 +31,14 @@ jobs:
             echo "::error title=mouse-smoke::$details"
             exit "$result"
           fi
+      - name: Test mouse-operated pause menu through SDL/OpenGL
+        run: |
+          set +e
+          python3 tools/smoke.py --pause-only > /tmp/dx-pause-smoke.log 2>&1
+          result=$?
+          cat /tmp/dx-pause-smoke.log
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 12 /tmp/dx-pause-smoke.log | tr '\n' ' ' | cut -c1-1800)
+            echo "::error title=pause-menu-smoke::$details"
+            exit "$result"
+          fi
