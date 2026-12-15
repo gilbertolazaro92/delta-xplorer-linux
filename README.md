@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.57, ronda 57 — fuentes
+# Delta Xplorer Linux — prototipo 0.58, ronda 58 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 58: prueba SDL de mirada con ratón
+
+Se añade `--prueba-raton`: inyecta eventos SDL de movimiento horizontal/vertical y afirma yaw, pitch y límites en el bucle de la aplicación. `tools/smoke.py --mouse-only` puede ejecutar este caso aislado con Xvfb/Mesa; el workflow de CI instala sus dependencias y corre el escenario tras compilar. Esto prueba la ruta SDL/OpenGL automatizada, no un ratón físico ni revisión visual del usuario.
 
 ## Ronda 57: mirada con el ratón al iniciar
 

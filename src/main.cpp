@@ -177,7 +177,7 @@ static void minimap(float x,float z,float yaw,int width,int height,bool expanded
 int main(int argc,char** argv){
  bool audioWanted=true,audioMuted=false,useSettings=true,map=true;float audioVolume=.35f;dx::SettingsOverrides settingsOverrides;
  float hour=12;bool clock=false;dx::WeatherState climate;dx::ThunderState thunder;dx::LandingState landing;dx::MetroService metro;uint32_t audioArrival=0;uint32_t weatherKey=0;
- int frames=0;std::string seed="Habana";bool diagnostic=false;int quality=0;int windowWidth=800,windowHeight=600,startVariant=0;bool startInterior=false,routeTest=false,loadAtStart=false,uiTest=false,heightsTest=false,subwayTest=false,integrationTest=false,metroTest=false,mapTest=false,thunderTest=false,landingTest=false,settingsTest=false;
+ int frames=0;std::string seed="Habana";bool diagnostic=false;int quality=0;int windowWidth=800,windowHeight=600,startVariant=0;bool startInterior=false,routeTest=false,loadAtStart=false,uiTest=false,heightsTest=false,subwayTest=false,integrationTest=false,metroTest=false,mapTest=false,thunderTest=false,landingTest=false,settingsTest=false,mouseTest=false;
  for(int i=1;i<argc;i++){
   if(!std::strcmp(argv[i],"--diagnostico"))diagnostic=true;
   else if(!std::strcmp(argv[i],"--fotogramas")&&i+1<argc){char* end=nullptr;long value=std::strtol(argv[++i],&end,10);if(!end||*end||value<1||value>1000000){std::cerr<<"Número de fotogramas no válido\n";return 1;}frames=int(value); }
@@ -190,6 +190,7 @@ int main(int argc,char** argv){
   else if(!std::strcmp(argv[i],"--noche"))hour=0;
   else if(!std::strcmp(argv[i],"--semilla")&&i+1<argc)seed=argv[++i];
   else if(!std::strcmp(argv[i],"--prueba-ajustes")){settingsTest=true;frames=3;}
+  else if(!std::strcmp(argv[i],"--prueba-raton")){mouseTest=true;frames=4;}
   else if(!std::strcmp(argv[i],"--prueba-salto-sonoro")){landingTest=true;startInterior=true;startVariant=1;frames=120;}
   else if(!std::strcmp(argv[i],"--prueba-truenos")){thunderTest=true;climate.mode=dx::Weather::Storm;frames=160;}
   else if(!std::strcmp(argv[i],"--prueba-plano")){mapTest=true;frames=30;}
@@ -287,6 +288,7 @@ int main(int argc,char** argv){
   if(uiTest){SDL_Keycode code=0;switch(count){case 2:code=SDLK_h;break;case 3:code=SDLK_F3;break;case 5:code=SDLK_t;break;case 7:code=SDLK_c;break;case 4:code=SDLK_F4;break;case 6:code=SDLK_F6;break;case 8:code=SDLK_F6;break;case 30:code=SDLK_F6;break;case 14:code=SDLK_F5;break;case 25:code=SDLK_F9;break;}if(code){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=code;SDL_PushEvent(&key);}}
   if(heightsTest&&(count==61||count==65)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==61?SDLK_F5:SDLK_F9;SDL_PushEvent(&key);}
   if(subwayTest&&(count==100||count==105||count==215)){SDL_Event key={};key.type=SDL_KEYDOWN;key.key.keysym.sym=count==100?SDLK_F5:count==105?SDLK_F9:SDLK_e;SDL_PushEvent(&key);}
+  if(mouseTest&&count<4){SDL_Event motion={};motion.type=SDL_MOUSEMOTION;switch(count){case 0:motion.motion.xrel=100;motion.motion.yrel=-50;break;case 1:motion.motion.xrel=-100;motion.motion.yrel=100;break;case 2:motion.motion.yrel=2000;break;default:motion.motion.yrel=-2000;break;}SDL_PushEvent(&motion);}
   SDL_Event e;while(SDL_PollEvent(&e)){
    if(e.type==SDL_QUIT)running=false;
    if(e.type==SDL_WINDOWEVENT&&e.window.event==SDL_WINDOWEVENT_FOCUS_LOST){cityMap.loseFocus(paused);SDL_SetRelativeMouseMode(SDL_FALSE);}
@@ -343,6 +345,14 @@ int main(int argc,char** argv){
     case SDLK_F11:if(SDL_SetWindowFullscreen(win,fullscreen?0:SDL_WINDOW_FULLSCREEN_DESKTOP)==0)fullscreen=!fullscreen;break;
     default:break;
    }}
+  }
+  if(mouseTest){
+   bool failed=!mouse;
+   if(count==0)failed=failed||std::abs(yaw-12.f)>.001f||std::abs(pitch+6.f)>.001f;
+   if(count==1)failed=failed||std::abs(yaw)>.001f||std::abs(pitch-6.f)>.001f;
+   if(count==2)failed=failed||pitch!=75.f;
+   if(count==3)failed=failed||pitch!=-75.f;
+   if(failed){std::cerr<<"Falló prueba de mirada con ratón en fotograma "<<count<<" | yaw="<<yaw<<" pitch="<<pitch<<" capturado="<<mouse<<'\n';hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 11;}
   }
   if(mapTest){
    bool failed=(count==0&&(!cityMap.open||!paused))||((count==1||count==3||count==14)&&(!navigation.active||!pedestrianRoute.found))||(count==2&&!paused)||(count==6&&(cityMap.open||paused))||(count==9&&(cityMap.open||!paused))||(count==10&&paused)||(count==13&&(navigation.active||pedestrianRoute.found))||((count==15||count==18)&&(cityMap.open||paused||navigation.active||pedestrianRoute.found))||(count==21&&(cityMap.open||!paused))||(count==22&&paused)||((count==24||count==25)&&(!navigation.active||navigation.access||!pedestrianRoute.found))||((count==26||count==28)&&(navigation.active||pedestrianRoute.found))||(count==27&&(cityMap.open||paused))||(count==29&&(!navigation.active||navigation.access||!pedestrianRoute.found||navigation.label.find("Parque: ")!=0));
@@ -496,6 +506,7 @@ int main(int argc,char** argv){
  if(thunderTest)std::cout<<"Truenos integración: "<<(audioChecked?"programación y callback comprobados":"omitida sin dispositivo")<<'\n';
  if(mapTest)std::cout<<"Plano: pausa/destino/ruta/cierre/foco/R/F9/clic comprobados\n";
  if(metroTest)std::cout<<"Viaje metro: embarque/pausa/F5 bloqueado/F9/llegada/partida/salida comprobados\n";
+ if(mouseTest)std::cout<<"Ratón integración: captura y giro horizontal/vertical comprobados\n";
  if(integrationTest)std::cout<<"Integración: clima/pausa/partida/sala5/retorno comprobados | Audio: "<<(audioChecked?"callback y pasos comprobados":"prueba omitida (sin dispositivo)")<<'\n';
  if(useSettings&&settingsWritable&&(!settingsFound||!dx::sameSettings(currentSettings(),storedSettings))){try{storeSettings();if(diagnostic)std::cout<<"Ajustes guardados: "<<settingsPath<<'\n';}catch(const std::exception&e){std::cerr<<"No se guardaron ajustes: "<<e.what()<<'\n';}}
  hud.destroy();SDL_GL_DeleteContext(gl);SDL_DestroyWindow(win);SDL_Quit();return 0;
