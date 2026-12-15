@@ -25,6 +25,8 @@ consulta sus archivos `LICENSE-*.txt`.
 
 La caché lazy de geometría de `ElevatedRuntime` se inicializa ahora con `std::call_once`; múltiples lectores concurrentes reciben la misma escena inmutable, incluso en el primer acceso. Copias comparten el bloque cacheado; la carga de otra sesión intercambia también dicho bloque, manteniendo separados mundo y geometría. Ocho lectores concurrentes probados y batería completa de 47 suites aprobada.
 
+La release binaria **v0.52** ya está publicada para [i686](https://github.com/gilbertolazaro92/delta-xplorer-linux/releases/download/v0.52/DeltaXplorer-Linux-0.52-i686.tar.gz) y [x86-64](https://github.com/gilbertolazaro92/delta-xplorer-linux/releases/download/v0.52/DeltaXplorer-Linux-0.52-x86_64.tar.gz). Compilada/empaquetada en runner Ubuntu 22.04; ELF verificados por arquitectura. No equivale a prueba gráfica ni certificación Void/EM250.
+
 ## Ronda 51: validación segura de rangos elevados (solo fuentes)
 
 El selector `elevatedVisibleRanges` valida capas, límites de buffers en múltiplos de tres, rangos de luces y AABB finitas/ordenadas antes de devolver rangos filtrados por cámara. Las luces se pueden excluir para el pase diurno; geometría, agua y luces conservan buffers separados. Casos de índices desbordados y cotas NaN se rechazan, y la suite completa de 47 pruebas x64 pasa.

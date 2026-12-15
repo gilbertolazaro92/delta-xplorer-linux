@@ -1,4 +1,4 @@
-# Estado — ronda 52, prototipo 0.52 (sin binarios locales; workflow de publicación remota preparado)
+# Estado — ronda 52, prototipo 0.52 (release binaria publicada para x86-64 e i686)
 
 ## Implementación
 
@@ -10,11 +10,11 @@ No generación de interiores/cielo/clima en ElevatedScene; No paridad completa. 
 
 ## Validación
 
-make test completa (47 suites) aprobada x64; casos nuevos de rangos corruptos/cotas NaN rechazados; ocho lectores concurrentes comparten la escena inicializada una sola vez. Compilación solicitada del juego no completó: faltan pkg-config/SDL2 headers en x64 y multilib C++ i686; elevated_scene/runtime y fachada también x64/i686-x87/ASan+UBSan aprobadas en rondas previas; esta ronda añade identidad/reutilización del caché y recarga de mundo. Fachada contra emisor congelado previo:60 casos/113.436 vértices x64,115.044 i686, equivalencia por arquitectura. Diferencias de conteos entre arquitecturas por x87 esperadas, no igualdad byte a byte.
+make test completa (47 suites) aprobada x64; casos nuevos de rangos corruptos/cotas NaN rechazados; ocho lectores concurrentes comparten la escena inicializada una sola vez. Compilación local del juego bloqueada por pkg-config/SDL2 headers en x64 y multilib C++ i686; workflow GitHub Actions compiló/empaquetó ambas arquitecturas y verificó tipo ELF antes de publicar v0.52; elevated_scene/runtime y fachada también x64/i686-x87/ASan+UBSan aprobadas en rondas previas; esta ronda añade identidad/reutilización del caché y recarga de mundo. Fachada contra emisor congelado previo:60 casos/113.436 vértices x64,115.044 i686, equivalencia por arquitectura. Diferencias de conteos entre arquitecturas por x87 esperadas, no igualdad byte a byte.
 
 Escena: nueve ciudades2/6/12,2.892 edificios/107 parques. Rangos cubren una vez todos los vértices, AABB contienen mallas/luces, cotas/equivalencia de fachadas, pintura coincide con CityHeight en cada vértice, rangos de dibujo/frustum válidos con luces día/noche, áreas de acera/césped sin tapa superpuesta.794.820 triángulos x64. Habana519 sectores/50.516tri/3.637.152bytes x64. Pintura en relieve verificada en nueve ciudades; no se probó render gráfico. Incluye agua/luces, no RAM máxima ni FPS. Runtime conserva2.871 ticks/tres visitas/tres viajes, más ensamblado desde sesión.
 
-Regresión x64 facade_windows, surfaces32.640 muestras, entrance_facade2.890 puertas y octagon7.400 muestras aprobada. Main sintaxis x64/i686 verificada sin enlace.47 suites registradas; solo las indicadas ejecutadas esta ronda. Sin prueba gráfica/GPU/FPS nueva; costo de construcción una sola vez, huella por sesiones concurrentes y lectura desde varios hilos aún sin medir/probar. No se generaron ELF localmente: pkg-config/SDL2 y multilib faltan aquí. Workflow .github/workflows/release.yml prepara compilación x64/i686 en runners Debian y publicación automática al crear tag v*; todavía debe ejecutarse tras reconocer el workflow en GitHub. Últimos binarios0.32 excluyen33–47.
+Regresión x64 facade_windows, surfaces32.640 muestras, entrance_facade2.890 puertas y octagon7.400 muestras aprobada. Main sintaxis x64/i686 verificada sin enlace.47 suites registradas; solo las indicadas ejecutadas esta ronda. Sin prueba gráfica/GPU/FPS nueva; costo de construcción una sola vez, huella por sesiones concurrentes y lectura desde varios hilos aún sin medir/probar. Release publicado: https://github.com/gilbertolazaro92/delta-xplorer-linux/releases/tag/v0.52. Paquetes x64/i686 compilados en runner Ubuntu 22.04 mediante .github/workflows/release.yml; scripts validaron clase ELF/máquina y empaquetaron recursos. No implica validación gráfica ni en Void/EM250. Últimos binarios0.32 excluyen33–47.
 
 ## Pendiente
 
