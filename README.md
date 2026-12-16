@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.80, ronda 80 — fuentes
+# Delta Xplorer Linux — prototipo 0.81, ronda 81 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 81: distancia vertical al apoyo
+
+La lectura elevada añade `DY`: separación vertical entre los pies y la superficie de apoyo que la física reconoce bajo el jugador. Al saltar o caer se puede observar la separación; si la física no encuentra apoyo, se muestra `--`. Se calcula solo en la previsualización y no altera soporte ni colisiones. La suite `elevated_hud` cubre separación positiva y ausencia de apoyo.
 
 ## Ronda 80: velocidad horizontal del jugador elevado
 
