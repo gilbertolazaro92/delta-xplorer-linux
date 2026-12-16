@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.78, ronda 78 — fuentes
+# Delta Xplorer Linux — prototipo 0.79, ronda 79 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 79: estado de captura y minimapa
+
+La ayuda del laboratorio elevado refleja en tiempo real si SDL tiene captura relativa de ratón y si el minimapa está visible, además de los controles de ronda 78. El bloque HUD se amplía y las métricas se desplazan para evitar solaparse. La suite `elevated_hud` cubre las cuatro combinaciones del estado mostrado; la captura se consulta desde SDL, no solo desde el toggle solicitado.
 
 ## Ronda 78: controles visibles en la vista elevada
 

@@ -1,7 +1,8 @@
-# Estado — ronda 78, prototipo 0.78 (fuentes; publicación pendiente de builds)
+# Estado — ronda 79, prototipo 0.79 (fuentes; publicación pendiente de builds)
 
 ## Implementación
 
+Ronda 79: HUD muestra estado efectivo de captura relativa SDL y visibilidad minimapa; se aumentó el panel y se bajaron métricas. Pruebas lógicas y CI/release pendientes.
 Ronda 78: HUD elevado añade ayuda WASD/ratón/Espacio/R/M en segunda línea y desplaza métricas para evitar solape; suite `elevated_hud` comprueba el texto. Validación y release pendientes.
 Ronda 77: el HUD elevado añade VY (m/s, dos decimales) para observar impulso/caída; prueba `elevated_hud` actualizada. CI/release pendientes.
 Ronda 76: HUD de `--vista-elevada` muestra coordenadas X/Y/Z, apoyo o fase vertical y atajo de salto; suite `elevated_hud` comprueba redondeo/estados/NaN. CI y release pendientes.
