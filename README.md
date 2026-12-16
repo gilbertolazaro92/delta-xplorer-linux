@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.81, ronda 81 — fuentes
+# Delta Xplorer Linux — prototipo 0.82, ronda 82 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,10 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 82: material asignado bajo los pies
+
+La previsualización elevada indica la clase de superficie que usa el clasificador de pasos ya existente: asfalto, pavimento, grama, madera o baldosa. Es una lectura del clasificador 2D basado en el plano del mundo, no inspección del material gráfico ni nueva física acústica. La suite `footsteps` comprueba los nombres; el HUD elevado deja visible la clasificación durante el recorrido.
 
 ## Ronda 81: distancia vertical al apoyo
 

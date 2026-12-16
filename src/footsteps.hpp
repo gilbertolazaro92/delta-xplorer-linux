@@ -5,6 +5,10 @@
 #include "park.hpp"
 #include "physics.hpp"
 namespace dx {
+inline const char* footMaterialName(FootMaterial material){
+ switch(material){case FootMaterial::Asphalt:return "ASFALTO";case FootMaterial::Grass:return "GRAMA";case FootMaterial::Wood:return "MADERA";case FootMaterial::Tile:return "BALDOSA";case FootMaterial::Paving:return "PAVIMENTO";}
+ return "DESCONOCIDO";
+}
 // Matches road strips and 36x36 park cores; no scan of buildings per frame.
 inline FootMaterial groundMaterial(const World&w,float x,float z,bool inside,int variant){
  if(inside)return variant==1||variant==3?FootMaterial::Tile:FootMaterial::Wood;

@@ -1,7 +1,8 @@
-# Estado — ronda 81, prototipo 0.81 (fuentes; publicación pendiente de builds)
+# Estado — ronda 82, prototipo 0.82 (fuentes; publicación pendiente de builds)
 
 ## Implementación
 
+Ronda 82: HUD elevado añade superficie asignada por `groundMaterial` y nombres de los cinco materiales; `footsteps` verifica el vocabulario. No coteja malla visual o material físico real. CI/release pendientes.
 Ronda 81: HUD elevado muestra DY respecto al soporte físico consultado (o -- si no hay apoyo); testea separación/ausencia. Validación pendiente.
 Ronda 80: lectura elevada añade velocidad horizontal m/s basada en distancia real por dt; cobertura de redondeo/velocidad no válida en `elevated_hud`. CI/release pendientes.
 Ronda 79: HUD muestra estado efectivo de captura relativa SDL y visibilidad minimapa; se aumentó el panel y se bajaron métricas. Pruebas lógicas y CI/release pendientes.
