@@ -7,9 +7,9 @@
 namespace dx {
 inline std::string elevatedControlsHint(){return "WASD MOVER | RATON MIRAR | ESPACIO SALTAR | R RECUPERAR | M CAPTURA";}
 inline std::string elevatedStatusHint(bool mouseCaptured,bool mapVisible){return std::string("RATON: ")+(mouseCaptured?"CAPTURADO":"LIBRE")+" | TAB MAPA: "+(mapVisible?"VISIBLE":"OCULTO");}
-inline std::string elevatedReadout(float x,float y,float z,float vy,bool grounded){
- if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z)||!std::isfinite(vy))return "POSICION NO DISPONIBLE";
- std::ostringstream out;out<<std::fixed<<std::setprecision(1)<<"X "<<x<<"  Y "<<y<<"  Z "<<z<<std::setprecision(2)<<"  VY "<<vy<<" | ";
+inline std::string elevatedReadout(float x,float y,float z,float vy,bool grounded,float horizontalSpeed=0){
+ if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z)||!std::isfinite(vy)||!std::isfinite(horizontalSpeed)||horizontalSpeed<0)return "POSICION NO DISPONIBLE";
+ std::ostringstream out;out<<std::fixed<<std::setprecision(1)<<"X "<<x<<"  Y "<<y<<"  Z "<<z<<std::setprecision(2)<<"  VY "<<vy<<"  V "<<horizontalSpeed<<"m/s | ";
  out<<(grounded?"APOYO":vy>.05f?"SUBIENDO":"CAYENDO");return out.str();
 }
 }
