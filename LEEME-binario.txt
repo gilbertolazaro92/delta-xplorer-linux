@@ -1,4 +1,11 @@
-DELTA XPLORER LINUX — PROTOTIPO 0.47 — PLANTILLA PARA PRÓXIMO HITO
+DELTA XPLORER LINUX — PROTOTIPO 0.82
+
+Incluye el modo experimental `--vista-elevada`: previsualiza la ciudad elevada y
+permite recorrer el exterior con su física de relieve; Espacio salta. Es un
+laboratorio, no reemplaza el modo normal y no admite interiores, metro, guardar,
+cargar o interacciones. El resto de limitaciones y dependencias sigue en
+README.md. Paquetes x86-64 e i686 se generan y publican mediante el workflow de
+release; no es paquete Void ni certificado para EM250.
 
 La arquitectura y los símbolos mínimos observados figuran al principio.
 Extrae la carpeta completa y ejecuta ./iniciar.sh desde terminal.
@@ -18,9 +25,10 @@ EJEMPLOS
  ./iniciar.sh --clima lluvia --clima-auto
  ./iniciar.sh --sin-audio
  ./iniciar.sh --sin-ajustes --resolucion 640x480 --volumen 15
+ ./iniciar.sh --sensibilidad-raton 0.20
 
 CONTROLES
-WASD mover | Flechas mirar | M ratón | Shift correr | Espacio salto interior
+WASD mover | Ratón mirar al iniciar | Flechas mirar | M liberar/capturar | [ ] sensibilidad | Shift correr | Espacio salto interior
 E entrar/salir o embarcar | J destino metro | H ayuda | P pausa
 Tab minimapa | O plano urbano exterior | G estación | K acceso cercano
 U recalcular ruta | Retroceso quitar destino
@@ -34,7 +42,7 @@ N silencio | F7/F8 volumen | R reiniciar ciudad | Esc salir
 
 PARTIDA Y AJUSTES
 SDL_GetPrefPath, normalmente ~/.local/share/DeltaXplorer/Linux/:
-partida.dxsave (DXSAVE4), ajustes.cfg (DXCFG1) y diagnostico.txt.
+partida.dxsave (DXSAVE4), ajustes.cfg (DXCFG2; lee DXCFG1 anterior) y diagnostico.txt.
 Perfil guarda preset de resolución, calidad, volumen, silencio y minimapa.
 Al salir normalmente guarda si falta/cambia; F10 guarda explícitamente.
 Perfil corrupto: aviso/defaults y se conserva sin autoscritura; F10 reemplaza.

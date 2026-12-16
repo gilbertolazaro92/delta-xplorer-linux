@@ -5,6 +5,10 @@
 #include "park.hpp"
 #include "physics.hpp"
 namespace dx {
+inline const char* footMaterialName(FootMaterial material){
+ switch(material){case FootMaterial::Asphalt:return "ASFALTO";case FootMaterial::Grass:return "GRAMA";case FootMaterial::Wood:return "MADERA";case FootMaterial::Tile:return "BALDOSA";case FootMaterial::Paving:return "PAVIMENTO";}
+ return "DESCONOCIDO";
+}
 // Matches road strips and 36x36 park cores; no scan of buildings per frame.
 inline FootMaterial groundMaterial(const World&w,float x,float z,bool inside,int variant){
  if(inside)return variant==1||variant==3?FootMaterial::Tile:FootMaterial::Wood;
@@ -15,6 +19,9 @@ inline FootMaterial groundMaterial(const World&w,float x,float z,bool inside,int
  size_t index=size_t(i)*w.plan.n+j;
  if(index<w.plan.blocks.size()){const auto&b=w.plan.blocks[index];if(b.zone=="parque"&&std::abs(x-b.x)<=18&&std::abs(z-b.z)<=18)return parkPaved(b,x,z)?FootMaterial::Paving:FootMaterial::Grass;}
  return FootMaterial::Paving;
+}
+inline bool landingAudioActive(bool paused,bool inside,bool elevatedPreview,bool metroRiding){
+ return !paused&&(inside||elevatedPreview)&&!metroRiding;
 }
 struct LandingState {
  uint32_t serial=0;float strength=0;

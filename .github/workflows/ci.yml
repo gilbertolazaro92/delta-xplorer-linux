@@ -15,8 +15,52 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes g++ make pkg-config libsdl2-dev libgl-dev
+          sudo apt-get install --yes g++ make pkg-config libsdl2-dev libgl-dev xvfb libgl1-mesa-dri
       - name: Build
         run: make
       - name: Run logic tests
         run: python3 tools/check.py
+      - name: Test relative mouse view through SDL/OpenGL
+        run: |
+          set +e
+          python3 tools/smoke.py --mouse-only > /tmp/dx-mouse-smoke.log 2>&1
+          result=$?
+          cat /tmp/dx-mouse-smoke.log
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 12 /tmp/dx-mouse-smoke.log | tr '\n' ' ' | cut -c1-1800)
+            echo "::error title=mouse-smoke::$details"
+            exit "$result"
+          fi
+      - name: Test mouse-operated pause menu through SDL/OpenGL
+        run: |
+          set +e
+          python3 tools/smoke.py --pause-only > /tmp/dx-pause-smoke.log 2>&1
+          result=$?
+          cat /tmp/dx-pause-smoke.log
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 12 /tmp/dx-pause-smoke.log | tr '\n' ' ' | cut -c1-1800)
+            echo "::error title=pause-menu-smoke::$details"
+            exit "$result"
+          fi
+      - name: Preview elevated scene through SDL/OpenGL
+        run: |
+          set +e
+          python3 tools/smoke.py --elevated-only > /tmp/dx-elevated-smoke.log 2>&1
+          result=$?
+          cat /tmp/dx-elevated-smoke.log
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 12 /tmp/dx-elevated-smoke.log | tr '\n' ' ' | cut -c1-1800)
+            echo "::error title=elevated-scene-smoke::$details"
+            exit "$result"
+          fi
+      - name: Verify elevated fall recovery through SDL/OpenGL
+        run: |
+          set +e
+          python3 tools/smoke.py --elevated-recovery-only > /tmp/dx-elevated-recovery.log 2>&1
+          result=$?
+          cat /tmp/dx-elevated-recovery.log
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 12 /tmp/dx-elevated-recovery.log | tr '\n' ' ' | cut -c1-1800)
+            echo "::error title=elevated-recovery-smoke::$details"
+            exit "$result"
+          fi

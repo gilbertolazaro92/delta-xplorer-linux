@@ -1,4 +1,4 @@
-# Delta Xplorer Linux — prototipo 0.47, ronda 47 — fuentes
+# Delta Xplorer Linux — prototipo 0.82, ronda 82 — fuentes
 
 Port nativo independiente y exclusivamente en español. Objetivo: eMachines EM250, Intel Atom N270, 2 GB RAM, Void Linux i686 y OpenGL 1.4. No usa navegador, Three.js, shaders ni bibliotecas modernas de renderizado. El XDC no se modifica.
 
@@ -20,6 +20,138 @@ El ejecutable se genera como `delta-xplorer`; mantén `assets/` junto a él.
 El código fuente de este proyecto se distribuye bajo GPL-3.0-only
 (véase [LICENSE](LICENSE)). Los recursos de `assets/` tienen licencias propias;
 consulta sus archivos `LICENSE-*.txt`.
+
+## Ronda 82: material asignado bajo los pies
+
+La previsualización elevada indica la clase de superficie que usa el clasificador de pasos ya existente: asfalto, pavimento, grama, madera o baldosa. Es una lectura del clasificador 2D basado en el plano del mundo, no inspección del material gráfico ni nueva física acústica. La suite `footsteps` comprueba los nombres; el HUD elevado deja visible la clasificación durante el recorrido.
+
+## Ronda 81: distancia vertical al apoyo
+
+La lectura elevada añade `DY`: separación vertical entre los pies y la superficie de apoyo que la física reconoce bajo el jugador. Al saltar o caer se puede observar la separación; si la física no encuentra apoyo, se muestra `--`. Se calcula solo en la previsualización y no altera soporte ni colisiones. La suite `elevated_hud` cubre separación positiva y ausencia de apoyo.
+
+## Ronda 80: velocidad horizontal del jugador elevado
+
+La lectura física agrega velocidad horizontal efectiva en m/s, calculada con el desplazamiento real del fotograma y su dt; al quedar detenido, indica cero. Valores no finitos o negativos no se muestran como medida válida. La suite `elevated_hud` verifica el redondeo, el desplazamiento a 7,75 m/s y casos inválidos. Es diagnóstico del prototipo, no un velocímetro calibrado de hardware.
+
+## Ronda 79: estado de captura y minimapa
+
+La ayuda del laboratorio elevado refleja en tiempo real si SDL tiene captura relativa de ratón y si el minimapa está visible, además de los controles de ronda 78. El bloque HUD se amplía y las métricas se desplazan para evitar solaparse. La suite `elevated_hud` cubre las cuatro combinaciones del estado mostrado; la captura se consulta desde SDL, no solo desde el toggle solicitado.
+
+## Ronda 78: controles visibles en la vista elevada
+
+El laboratorio muestra una línea de ayuda contextual con WASD para moverse, ratón para mirar, Espacio para saltar, R para reiniciar/recuperar y M para alternar captura. El panel se amplía únicamente en la vista elevada; las métricas se desplazan para no solaparse. La suite `elevated_hud` fija el texto y CI renderiza la escena con SDL/OpenGL. Las instrucciones no sustituyen la ayuda general ni implican paridad de controles completa.
+
+## Ronda 77: velocidad vertical en la lectura elevada
+
+La lectura elevada añade VY en m/s con dos decimales, junto a X/Y/Z y el estado APOYO/SUBIENDO/CAYENDO. Así se puede observar el impulso y el frenado al aterrizar durante la prueba del prototipo. La suite `elevated_hud` valida precisión, estados y entradas no finitas. No se guarda ni modifica la velocidad física.
+
+## Ronda 76: lectura de posición en previsualización elevada
+
+La vista elevada muestra una lectura compacta de X/Y/Z a una decimal y el estado APOYO/SUBIENDO/CAYENDO, más el atajo de salto. La utilidad de formato maneja datos no finitos con un aviso en lugar de presentarlos como coordenadas válidas. Solo cambia el HUD del laboratorio; no es una herramienta de navegación ni altera el estado físico.
+
+## Ronda 75: smoke de recuperación por caída
+
+Se añade `--prueba-recuperacion-elevada` para forzar en SDL/OpenGL una caída por debajo del umbral, exigir recuperación con apoyo seguro y comprobar el diagnóstico emitido. El smoke se ejecuta en CI. Es cobertura de integración del camino de recuperación, no una garantía de rescate en toda posición o semilla.
+
+## Ronda 74: audio de aterrizaje exterior elevado
+
+El impacto de aterrizaje ya puede dispararse también en la previsualización elevada, además de en interiores: se detecta la transición de caída a apoyo y se entrega el evento existente al motor de audio. Pausa y viaje de metro continúan excluyendo impactos; el modo normal y las reglas de otras salas no cambian. El efecto es el mismo generador sintético ya usado para aterrizajes, no una grabación de material exterior ni validación auditiva en hardware.
+
+## Ronda 73: recuperación de caída en vista elevada
+
+En `--vista-elevada`, si una caída experimental lleva al jugador por debajo de -8 m, el laboratorio intenta recolocarlo mediante `recoverExterior`: primero busca apoyo seguro en la posición actual, luego explora anillos locales acotados y finalmente accesos existentes. La recuperación pone al jugador en apoyo y reinicia velocidad vertical; si no encuentra lugar seguro, informa que se puede reiniciar con R. Solo afecta al modo de previsualización; no se altera el modo normal ni los datos guardados. No es una garantía de encontrar el punto más cercano ni de rescate en cualquier semilla.
+
+## Ronda 72: física exterior en previsualización elevada
+
+`--vista-elevada` ya permite recorrer experimentalmente el relieve con ExteriorPhysics: arranque apoyado en cota válida, colisiones con edificios/río/estructuras, pasos de tiempo fraccionados, gravedad y salto con Espacio. Se protege el perfil: F5/F9/Guardar/Cargar e interacción E se desactivan en este modo para no mezclar partidas planas/elevadas. Sigue siendo laboratorio exterior, sin interiores, metro o navegación completa; modo normal no cambia. El smoke GL desplaza al jugador en la rampa sintética y verifica que acaba en terreno no bloqueado.
+
+## Ronda 71: validación de luces nocturnas elevadas
+
+El smoke elevado ahora corre la escena de día y con `--noche`; comprueba que los dos modos rastericen geometría, y en el nocturno exige rangos de luces visibles separados en `ElevatedFramePlan`. Esto cubre integración del pase de luces, no equilibrio visual, brillo ni consumo/GPU reales.
+
+## Ronda 70: evidencia de fragmentos de escena elevada
+
+El smoke gráfico lee el depth-buffer tras dibujar la previsualización y exige al menos 100 píxeles con profundidad escrita, además de rangos/lotes visibles y ausencia de error GL. Distingue una llamada draw válida de una escena que no llegó a rasterizar geometría en Xvfb/Mesa. No mide fidelidad de color ni reemplaza inspección humana/GPU real.
+
+## Ronda 69: previsualización OpenGL de escena elevada
+
+`--vista-elevada` compone la escena elevada de la ciudad activa y la dibuja con OpenGL 1.4 mediante los rangos compactados de `ElevatedFramePlan`: buffer opaco, agua y luces nocturnas se mantienen separados. La altura de cámara se coloca sobre el terreno muestreado. Es una previsualización explícita, no sustituye movimiento/colisiones/visita/clima/UI de la ciudad plana ni activa la escena elevada para jugar. `--prueba-vista-elevada` valida en CI bajo Xvfb/Mesa que hay sectores/lotes visibles y que no hay error GL. El coste de generación, FPS y aspecto requieren inspección en hardware real antes de activar el render en juego.
+
+## Ronda 68: foco de ratón y teclado independiente
+
+El realce por puntero y el foco del recorrido ↑/↓ ahora tienen estados separados. La actividad de ratón prioriza visualmente el hover; movimiento sintético o salir de un botón no borra el foco de teclado. Click selecciona su acción; Espacio activa el foco, o el hover si aún no se ha navegado. La prueba integrada mezcla pausa/reanudación con los cambios de modo SDL y verifica la navegación/activación por Espacio sin modificar las reglas de Enter/Esc.
+
+## Ronda 67: navegación de pausa con teclado
+
+En pausa, flechas arriba/abajo recorren los nueve comandos con wrap y realce; Espacio activa el comando seleccionado (incluye guardar/cargar y ajustes). Enter/Esc siguen reanudando directamente y P sigue pausando/reanudando; Espacio salta como antes solo dentro de interiores y en juego activo. La suite recorre navegación adelante/atrás y el smoke SDL navega hasta Guardar y lo activa con Espacio.
+
+## Ronda 66: realce de botones al pasar el puntero
+
+Cada zona del menú de pausa se ilumina al pasar el puntero, también a escala HiDPI; al salir de las zonas se limpia el realce. Es solo indicación visual, no selecciona/ejecuta nada hasta click. El smoke SDL mueve el puntero por guardar, cargar, sensibilidad, volumen, silencio y continuar, verifica la acción bajo el puntero y luego hace click. Se conserva captura de ratón relativa fuera de pausa.
+
+## Ronda 65: silencio desde pausa
+
+Se añade botón Silenciar/Activar audio al menú. Queda visualmente resaltado cuando el audio está activo y muestra estado/no disponibilidad según exista dispositivo. Cambia el mismo control de audio que N y conserva la persistencia del ajuste de silencio ya existente; no altera el volumen. Smoke SDL con driver dummy abre dispositivo, silencia desde click, verifica estado y reanuda. Ocho acciones ahora ejercitadas con 134 casos HiDPI.
+
+## Ronda 64: audio accesible desde pausa
+
+El menú de pausa permite bajar/subir volumen en pasos de 10 puntos porcentuales, con límites 0–100 %, y refleja el nivel actual. Cambia el control del callback activo inmediatamente; se conserva el ajuste al guardar perfil al salir/F10, sin alterar semántica de silencio N ni preferencias. El smoke SDL verifica un incremento de 35 a 45 % sin dispositivo de audio; los botones tienen pruebas HiDPI.
+
+## Ronda 63: guardar y cargar desde pausa
+
+El menú de pausa agrega Guardar partida y Cargar partida. Usa las mismas rutinas/archivo DXSave actuales que F5/F9: los errores se muestran como aviso y no abortan; guardar durante un viaje de metro sigue bloqueado, y carga válida conserva la sesión pausada. El smoke SDL automatizado abre pausa, guarda, carga, cambia sensibilidad y reanuda mediante clicks. Seis zonas se prueban en escalas HiDPI, y se rechazan ventanas menores que el panel de 420×250.
+
+## Ronda 62: menú de pausa con ratón
+
+El overlay de pausa ahora ofrece botones Continuar, sensibilidad −/+, y Salir; P/Enter/Esc reanudan y [ / ] siguen ajustando. Perder captura al pausar deja el cursor disponible. `pause_menu.hpp` convierte posiciones lógicas a drawable y gestiona HiDPI/redimensionado sin macros gráficas; 74 casos cubren zonas de click y entradas inválidas a 1x/1,25x/1,5x/2x. CI ejecuta un smoke que pausa con P, sube sensibilidad con click y reanuda con otro click. Sigue sin pantalla inicial ni menú de juego completo.
+
+## Ronda 61: sensibilidad persistente en ajustes
+
+`ajustes.cfg` avanza de DXCFG1 a DXCFG2 para guardar la sensibilidad (0,01–1,0°/píxel) junto con las opciones previas. Se leen archivos DXCFG1 antiguos y se les aplica 0,12; al próximo guardado/F10 se escriben en DXCFG2. Precedencia CLI gana al perfil, `--sin-ajustes` evita lectura/escritura, y los cambios `[ / ]` se persisten al salir normalmente. El smoke SDL arranca con 0,2 y en un segundo proceso sin override comprueba el mismo giro. DXSAVE4 no cambia.
+
+## Ronda 60: sensibilidad ajustable del ratón
+
+La sensibilidad inicial es 0,12°/píxel; CLI `--sensibilidad-raton` acepta 0,01–1,0°/píxel con validación estricta. Las teclas `[` / `]` reducen/aumentan 0,02°/píxel, con topes y aviso en HUD. La ronda 61 persiste el valor en DXCFG2; consulta su apartado. La suite unitaria rechaza ocho valores mal formados/fuera de rango. Las flechas siguen sin cambiar.
+
+## Ronda 59: liberar/recapturar durante la prueba interactiva
+
+El smoke SDL amplía el recorrido: simula la tecla M para liberar el cursor, comprueba que movimiento posterior no cambie la vista y vuelve a capturarlo antes de verificar límites verticales. M actualiza el mensaje de estado y reporta fallos de captura. El workflow CI ejecuta `tools/smoke.py --mouse-only` con SDL/OpenGL bajo Xvfb/Mesa.
+
+## Ronda 58: prueba SDL de mirada con ratón
+
+Se añade `--prueba-raton`: inyecta eventos SDL de movimiento horizontal/vertical y afirma yaw, pitch y límites en el bucle de la aplicación. `tools/smoke.py --mouse-only` puede ejecutar este caso aislado con Xvfb/Mesa; el workflow de CI instala sus dependencias y corre el escenario tras compilar. Esto prueba la ruta SDL/OpenGL automatizada, no un ratón físico ni revisión visual del usuario.
+
+## Ronda 57: mirada con el ratón al iniciar
+
+La captura relativa del ratón se activa al abrir la ventana; moverlo gira yaw y cambia pitch, con velocidad de 0,12 grados por píxel y límites verticales ±75°. M libera o vuelve a capturar el cursor; pausa y plano urbano lo liberan temporalmente. Si SDL no admite captura, avisa y mantiene disponibles las flechas. La transformación vive en `mouse_look.hpp` y su suite comprueba acumulación, wrap, topes y datos inválidos. Sin prueba visual en SDL/GPU; la release v0.52 no incluye el cambio.
+
+## Ronda 56: plan de cuadro a través de la sesión (solo fuentes)
+
+`ElevatedRuntime.framePlan(aspect, farPlane, nightLights)` expone un único punto de consulta CPU: usa la escena cacheada, deriva la cámara del jugador actual y entrega rangos filtrados/compactados separados por buffer. La prueba de sesión verifica planes día/noche y rangos visibles sin modificar estado. Batería completa aprobada; esto todavía no sustituye ni activa el bucle gráfico SDL/OpenGL existente.
+
+## Ronda 55: plan de dibujo por pasada (solo fuentes)
+
+`elevatedFramePlan` combina filtrado por frustum y compactación; retorna listas independientes de rangos opacos, agua y luces, además de sectores/rangos para métricas. El llamador puede enviar cada lista a su buffer correcto y omitir luces durante el día. La suite valida límites de los tres buffers, conteos y pases día/noche en nueve ciudades. 47 suites aprobadas; aún no hay consumidor OpenGL integrado.
+
+## Ronda 54: compactación de rangos visibles (solo fuentes)
+
+`coalesceElevatedDrawRanges` une solamente rangos consecutivos, del mismo buffer y capa, evitando sectores ocultos y preservando los vértices/subdraw exactos. La muestra Habana n=12 pasa de 491 rangos visibles a 360; la batería cubre igualdad de conteos por buffer, discontinuidades y fronteras entre buffers. 47 suites aprobadas. Sin integración con llamadas OpenGL aún: el consumidor debe aplicar la compactación.
+
+## Ronda 53: los rangos indican el buffer de origen (solo fuentes)
+
+`ElevatedDrawRange` ahora distingue explícitamente buffer opaco, agua o luces además de la capa y el rango. Así el pase nocturno ya no parece un rango de edificios dentro del buffer opaco: el consumidor dirige luces al arreglo correcto. Pruebas de nueve ciudades comprueban que todos los rangos de luces apuntan al buffer de luces y que el pase diurno no emite rangos de ese buffer. Suite completa aprobada. La release v0.52 no incluye este cambio de fuentes.
+
+## Ronda 52: caché concurrente de escena elevada (solo fuentes)
+
+La caché lazy de geometría de `ElevatedRuntime` se inicializa ahora con `std::call_once`; múltiples lectores concurrentes reciben la misma escena inmutable, incluso en el primer acceso. Copias comparten el bloque cacheado; la carga de otra sesión intercambia también dicho bloque, manteniendo separados mundo y geometría. Ocho lectores concurrentes probados y batería completa de 47 suites aprobada.
+
+La release binaria **v0.52** ya está publicada para [i686](https://github.com/gilbertolazaro92/delta-xplorer-linux/releases/download/v0.52/DeltaXplorer-Linux-0.52-i686.tar.gz) y [x86-64](https://github.com/gilbertolazaro92/delta-xplorer-linux/releases/download/v0.52/DeltaXplorer-Linux-0.52-x86_64.tar.gz). Compilada/empaquetada en runner Ubuntu 22.04; ELF verificados por arquitectura. No equivale a prueba gráfica ni certificación Void/EM250.
+
+## Ronda 51: validación segura de rangos elevados (solo fuentes)
+
+El selector `elevatedVisibleRanges` valida capas, límites de buffers en múltiplos de tres, rangos de luces y AABB finitas/ordenadas antes de devolver rangos filtrados por cámara. Las luces se pueden excluir para el pase diurno; geometría, agua y luces conservan buffers separados. Casos de índices desbordados y cotas NaN se rechazan, y la suite completa de 47 pruebas x64 pasa.
+
+Se intentó compilar x86-64 e i686 localmente, pero este entorno carece de `pkg-config`/cabeceras SDL2 y de cabeceras multilib C++; no se obtuvieron ELF locales. `.github/workflows/release.yml` configura build en runners Debian para ambas arquitecturas y publica `v*` automáticamente tras completar ambos paquetes. No descargar artefactos binarios de versiones previas como sustituto.
 
 ## Ronda 47: ensamblado de escena elevada y fachadas compartidas (solo fuentes)
 
@@ -450,7 +582,7 @@ Sin enlace ni ejecución del juego: panel, marcas del mapa y teclas quedan pendi
 
 **Sin construir ejecutable 0.20.** Último i686 probado: 0.19; último x86-64: 0.17. No contienen los ajustes nuevos. Se ha analizado sintaxis de main en ambas arquitecturas sin generar binario; ventana/audio/perfil requieren ejecución en el siguiente hito.
 
-- `ajustes.cfg` separado de `partida.dxsave`, en el mismo SDL_GetPrefPath (habitualmente `~/.local/share/DeltaXplorer/Linux/`). Formato limitado DXCFG1: resolución predefinida, calidad, volumen entero 0..100, silencio y minimapa. Sin semilla, posiciones, clima ni estado de viaje. DXSAVE4 no cambia.
+- `ajustes.cfg` separado de `partida.dxsave`, en el mismo SDL_GetPrefPath (habitualmente `~/.local/share/DeltaXplorer/Linux/`). Formato limitado DXCFG2: resolución predefinida, calidad, volumen entero 0..100, silencio, minimapa y sensibilidad ratón 0,01..1,0°/px. Lee DXCFG1 previo usando el valor por defecto 0,12 y lo convierte al siguiente guardado. Sin semilla, posiciones, clima ni estado de viaje. DXSAVE4 no cambia.
 - Lectura **antes de crear ventana/abrir audio**, para aplicar tamaño y volumen de arranque. Resoluciones admitidas: 640x480, 800x600 y 1024x600. Se conserva el último preset elegido, no el tamaño arbitrario de un arrastre de ventana; pantalla completa y captura de ratón no se restauran automáticamente.
 - Guardado en salida normal si falta el archivo o cambiaron ajustes; no escribe por fotograma. **F10** guarda explícitamente, también estando en un trayecto porque no es la partida. Escritura temporal + rename: validación antes de tocar el archivo previo; no garantiza fsync ante corte eléctrico ni coordinación entre instancias simultáneas.
 - Un archivo inexistente es normal. Archivo ilegible, desconocido, fuera de rango, truncado, con datos sobrantes o >256 bytes: aviso y valores seguros; se desactiva autoscritura para conservarlo. F10 permite sustituirlo explícitamente si el destino es escribible.
@@ -820,7 +952,9 @@ Se entregan fuentes/recursos y, en los hitos solicitados, paquetes binarios Debi
 | Tecla | Acción |
 |---|---|
 | WASD / Shift | Mover / correr |
-| Flechas / M | Mirar / activar ratón relativo |
+| Ratón relativo / Flechas | Mirar (activo al iniciar) / mirar de forma discreta |
+| M | Liberar/capturar ratón |
+| [ / ] | Reducir/aumentar sensibilidad (0,02°/píxel) |
 | E | Entrar/salir; en andén, embarcar hacia el destino seleccionado |
 | J | Seleccionar destino de metro |
 | Espacio | Saltar dentro de interiores |
@@ -840,7 +974,7 @@ Se entregan fuentes/recursos y, en los hitos solicitados, paquetes binarios Debi
 | N / F7 / F8 | Silencio / bajar volumen / subir volumen |
 | Esc | Salir |
 
-La pausa no es aún un menú con ratón. El HUD recorta líneas al ancho disponible; no escala tipografía automáticamente. Ayuda y avisos en español, sin selector de idioma.
+La pausa ya tiene un menú compacto clicable; aún no hay pantalla inicial ni menús completos de opciones. El HUD recorta líneas al ancho disponible; no escala tipografía automáticamente. Ayuda y avisos en español, sin selector de idioma.
 
 ## Archivos de usuario
 
@@ -848,7 +982,7 @@ SDL_GetPrefPath selecciona la carpeta. Normalmente:
 
 `~/.local/share/DeltaXplorer/Linux/`
 
-Contiene `partida.dxsave` y, tras pulsar F4, `diagnostico.txt`. `XDG_DATA_HOME` permite cambiar la ubicación. Si SDL no obtiene una carpeta, se usa el directorio actual. La ruta del diagnóstico se imprime en la terminal. Desde las fuentes 0.20, `ajustes.cfg` guarda resolución predefinida, calidad, volumen, silencio y minimapa. No se guardan pantalla completa, captura de ratón, ayuda ni pausa; `--sin-ajustes` evita leer/escribir el perfil, no la partida. En el binario 0.19 esos ajustes aún son de sesión.
+Contiene `partida.dxsave` y, tras pulsar F4, `diagnostico.txt`. `XDG_DATA_HOME` permite cambiar la ubicación. Si SDL no obtiene una carpeta, se usa el directorio actual. La ruta del diagnóstico se imprime en la terminal. `ajustes.cfg` DXCFG2 guarda resolución predefinida, calidad, volumen, silencio, minimapa y sensibilidad del ratón. No se guardan pantalla completa, captura del ratón, ayuda ni pausa; `--sin-ajustes` evita leer/escribir el perfil, no la partida. En el binario 0.19 esos ajustes aún son de sesión.
 
 Para las pruebas de hardware, compartir el diagnóstico solo si se desea: contiene semilla y coordenadas, además de datos técnicos. No contiene deliberadamente identificadores personales ni credenciales.
 
